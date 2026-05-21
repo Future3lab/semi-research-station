@@ -1,0 +1,96 @@
+{
+  "last_updated": "2026-05-21",
+  "notes": "置信度:primary=IR/SEC,secondary=TrendForce/Counterpoint/SemiAnalysis,estimate=推导。所有数字均与 DATA_SOURCES.md 交叉核验。",
+  "nvda_roadmap": [
+    {"name":"H100 Hopper","process":"TSMC 4N","hbm":"HBM3 80GB","mem_bw_tbs":3.35,"perf_fp8_pflops":4,"tdp_w":700,"status":"出货中(生命周期末段)","launch_year":2023,"confidence":"primary","cycle":"Phase D late","note":"SXM 700W,PCIe 350W"},
+    {"name":"B200 Blackwell","process":"TSMC 4NP","hbm":"HBM3E 192GB","mem_bw_tbs":8.0,"perf_fp4_pflops":20,"transistors_b":208,"tdp_w":1000,"status":"大规模量产","launch_year":2024,"confidence":"primary","cycle":"Phase A","note":"双 die chiplet,2080 亿晶体管"},
+    {"name":"GB200 NVL72","process":"TSMC 4NP + Grace","hbm":"HBM3E 13.5TB 聚合","perf_fp4_eflops_rack":1.44,"tdp_w_rack":120000,"status":"规模出货","launch_year":2025,"confidence":"primary","cycle":"Phase A","note":"72 GPU + 36 Grace CPU;液冷"},
+    {"name":"GB300 Blackwell Ultra","process":"TSMC 4NP","hbm":"HBM3E 288GB (12-Hi)","mem_bw_tbs":8.0,"perf_fp4_pflops":15,"perf_fp4_eflops_rack":1.1,"tdp_w":1400,"status":"出货中(2026-01)","launch_year":2026,"confidence":"primary","cycle":"Phase A","note":"FP4 较 B200 提速 66.7%"},
+    {"name":"Vera Rubin VR200 NVL144","process":"TSMC N3P","hbm":"HBM4 288GB","mem_bw_tbs":22,"perf_fp4_pflops":50,"perf_fp4_eflops_rack":3.6,"tdp_w":null,"status":"2026 Q1 送样,2026 H2 爬坡","launch_year":2026,"confidence":"secondary","cycle":"Phase A->B","note":"已从台积电拿回 6 颗芯片;较 GB300 NVL72 提升 3.3 倍"},
+    {"name":"Rubin Ultra NVL576 Kyber","process":"TSMC N2","hbm":"HBM4E 1TB","mem_bw_tbs":32,"perf_fp4_pflops":100,"perf_fp4_eflops_rack":15,"tdp_w":3600,"status":"设计阶段","launch_year":2027,"confidence":"secondary","cycle":"Phase B","note":"每 socket 4 颗 reticle-limited chiplet"},
+    {"name":"Feynman","process":"很可能 TSMC N2","hbm":"自研(后 HBM4E 时代)","perf_fp4_pflops":null,"tdp_w":null,"status":"仅路线图","launch_year":2028,"confidence":"secondary","cycle":"Phase B/C","note":"3D 堆叠;第 7 代 Tensor Core"}
+  ],
+  "hbm_share_q1_2026": {
+    "sk_hynix": {"share_pct":57,"range":[55,62],"confidence":"secondary","hbm4_status":"2025-09 完成 12-Hi 量产体系;占 NVDA Rubin 约 70%"},
+    "samsung": {"share_pct":21,"range":[17,35],"confidence":"secondary","hbm4_status":"2026 Q1 通过 NVDA 认证"},
+    "micron": {"share_pct":16,"range":[11,21],"confidence":"secondary","hbm4_status":"送样中;VR 配额较小"},
+    "pricing_estimate_per_stack_usd": {"hbm3":200,"hbm3e":300,"hbm4":500},
+    "conflict_note": "2026 Q1 份额在 Counterpoint / Astute / TrendForce 三家口径下分裂为三套数字。差异源于:仅 HBM3E vs 全 HBM、收入份额 vs 单位份额、Samsung 通过 NVDA HBM4 认证带来的摆动。"
+  },
+  "cowos": {
+    "monthly_wpm_end_2026":127000,
+    "monthly_wpm_end_2026_range":[127000,150000],
+    "monthly_wpm_q1_2026":75000,
+    "tsmc_capex_2026_usd_b":56,
+    "allocation_2026":[
+      {"customer":"NVIDIA","share_pct":60,"role":"Blackwell + Rubin"},
+      {"customer":"Broadcom","share_pct":18,"role":"Google TPU + Meta MTIA"},
+      {"customer":"AMD","share_pct":9,"role":"MI300 / MI355X / MI400"},
+      {"customer":"Others","share_pct":13,"role":"Apple / AWS / Anthropic / MediaTek"}
+    ]
+  },
+  "foundry": [
+    {"node":"TSMC N2","mp_start":"2025 Q4","yield_pct":70,"capacity_wpm_2026":100000,"key_customers":"Apple、NVDA、AMD、高通、联发科","note":"台积电首个 GAA 节点;同功耗下性能 +15%"},
+    {"node":"Samsung SF2","mp_start":"2025 Q4","yield_pct":50,"yield_range":[40,60],"key_customers":"三星 LSI Exynos;对外有限","note":"2025 Q4 EUV 双重曝光带动良率提升"},
+    {"node":"Intel 18A","mp_start":"2026-01","yield_pct":60,"key_customers":"Intel、MSFT Maia、AWS、美国政府","note":"GAA + 背面供电(PowerVia)"}
+  ],
+  "euv_high_na": {
+    "exe5200_status":"出货中;HVM 目标 2027–28",
+    "tools_delivered_mid_2026":{"intel":1,"samsung":1,"sk_hynix":1,"imec":1,"tsmc":0,"exe5000_rd":3},
+    "price_per_tool_usd_m":380,
+    "tsmc_note":"延后 High-NA 采用;N2 / A14 阶段仍以 low-NA 双重曝光为主"
+  },
+  "dram_cycle": {
+    "position":"上升周期(Phase A)",
+    "q1_2026_contract_qoq_pct":[55,60],
+    "q2_2026_contract_qoq_pct":[58,63],
+    "q2_2026_nand_qoq_pct":[70,75],
+    "ai_dram_share_2026_pct":20,
+    "hbm_vs_ddr5_multiple_now":"4–5 倍",
+    "hbm_vs_ddr5_multiple_end_2026":"1–2 倍"
+  },
+  "hyperscaler_capex_2026": {
+    "combined_outlook_usd_b":700,
+    "combined_range_usd_b":[650,725],
+    "MSFT":{"capex_usd_b":30.88,"yoy_pct":84,"note":"FY-Q3 2026"},
+    "GOOGL":{"capex_usd_b":35.67,"yoy_pct":100,"cloud_backlog_usd_b":460,"note":"2026 Q1"},
+    "META":{"guidance_low_usd_b":125,"guidance_high_usd_b":145,"note":"FY2026;Q1 财报上调"},
+    "AMZN":{"capex_usd_b":44.2,"aws_growth_pct":28,"custom_chip_run_rate_usd_b":20,"note":"2026 Q1"}
+  },
+  "cpu_perf": {
+    "M5_Max":{"gb6_single":4268,"gb6_multi":29233,"cores":18},
+    "M5_base":{"gb6_single":4195,"gb6_multi":17135},
+    "M4_Max":{"gb6_single":3915,"gb6_multi":21500},
+    "Core_Ultra_9_285K":{"gb6_single":3420,"gb6_multi":23376,"caveat":"Intel BOT 工具最高可让跑分虚高 40%"}
+  },
+  "moore_law": [
+    {"year":1971,"chip":"Intel 4004","transistors":2300,"node_nm":10000},
+    {"year":1978,"chip":"Intel 8086","transistors":29000,"node_nm":3000},
+    {"year":1985,"chip":"Intel 386","transistors":275000,"node_nm":1500},
+    {"year":1993,"chip":"Pentium","transistors":3100000,"node_nm":800},
+    {"year":2000,"chip":"Pentium 4","transistors":42000000,"node_nm":180},
+    {"year":2006,"chip":"Core 2 Duo","transistors":291000000,"node_nm":65},
+    {"year":2010,"chip":"Westmere Xeon","transistors":1170000000,"node_nm":32},
+    {"year":2014,"chip":"Xeon E7 v2","transistors":4310000000,"node_nm":22},
+    {"year":2017,"chip":"AMD Epyc Naples","transistors":19200000000,"node_nm":14},
+    {"year":2020,"chip":"Apple M1","transistors":16000000000,"node_nm":5},
+    {"year":2022,"chip":"NVIDIA H100","transistors":80000000000,"node_nm":4},
+    {"year":2024,"chip":"NVIDIA B200","transistors":208000000000,"node_nm":4,"note":"双 die"},
+    {"year":2026,"chip":"Apple M5 Max","transistors":92000000000,"node_nm":3}
+  ],
+  "valuations": {
+    "as_of":"2026-05-17",
+    "NVDA":{"fwd_pe":25,"range":[24.5,26.7],"tom_holding":true,"role":"AI 算力总锚"},
+    "AMD":{"fwd_pe":45,"range":[45.3,58],"tom_holding":false,"role":"GPU #2 + 数据中心 CPU"},
+    "TSM":{"fwd_pe":25.8,"range":[24.3,26.3],"tom_holding":true,"role":"晶圆代工垄断"},
+    "MU":{"fwd_pe":7.0,"range":[6.8,10.7],"tom_holding":true,"role":"HBM / DRAM"},
+    "AVGO":{"fwd_pe":38.5,"range":[38,60.6],"tom_holding":false,"role":"GOOG / META 的 ASIC 供应"},
+    "ASML":{"fwd_pe":41.8,"tom_holding":false,"role":"EUV 垄断"},
+    "LRCX":{"fwd_pe":40,"range":[35,45.3],"percentile_5yr":">90","tom_holding":false,"role":"刻蚀 / 沉积"},
+    "AMAT":{"fwd_pe":37.8,"range":[37.6,40],"tom_holding":false,"role":"全品类设备"},
+    "KLAC":{"fwd_pe":35.5,"range":[35.3,46.2],"tom_holding":false,"role":"检测(>50% 份额)"},
+    "CRWV":{"fwd_pe":null,"tom_holding":false,"role":"Neocloud","note":"无正向远期 EPS"},
+    "VST":{"fwd_pe":16.07,"trailing_pe":25.67,"tom_holding":true,"role":"AI capex 电力卖方"},
+    "Hynix":{"tom_holding":true,"role":"HBM 领导者","note":"Tom 通过 2x 杠杆 ETF 持有"}
+  }
+}

@@ -1,0 +1,2866 @@
+<!doctype html>
+<html lang="zh-Hans" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>半导体研究站 · Semiconductor Research Station · Tom · v.2026.05.21</title>
+<meta name="description" content="半导体产业的三层交互式深度研究:从科普到投资视角。配备真实数据、来源链接与置信度标注。Tom · F3·E 出品。">
+<meta name="theme-color" content="#0a0e1a">
+
+<!-- Fonts: editorial pairing + Chinese (Noto Sans/Serif SC) for clean CJK rendering -->
+<link rel="preconnect" href="https://api.fontshare.com" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://api.fontshare.com/v2/css?f[]=fraunces@400,500,600,700&f[]=geist@400,500,600,700&f[]=jetbrains-mono@400,500,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet">
+
+<!-- CDN libs -->
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+<script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      fontFamily: {
+        display: ['Fraunces', 'Noto Serif SC', 'Songti SC', 'Source Han Serif SC', 'serif'],
+        sans: ['Geist', 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei', 'system-ui', 'sans-serif'],
+        mono: ['JetBrains Mono', 'PingFang SC', 'ui-monospace', 'monospace']
+      },
+      colors: {
+        ink: {
+          0:  '#0a0e1a',
+          1:  '#0e1320',
+          2:  '#131a2d',
+          3:  '#1a2238',
+          4:  '#222b44',
+        },
+        edge: {
+          1: 'rgba(255,255,255,0.04)',
+          2: 'rgba(255,255,255,0.08)',
+          3: 'rgba(255,255,255,0.14)',
+        },
+        silicon: {
+          DEFAULT: '#4A9EFF',
+          dim: '#2563b4',
+          glow: '#74b8ff',
+        },
+        ember: {
+          DEFAULT: '#FF6B35',
+          dim: '#c84a18',
+        },
+        bone: '#E8E4D9',
+        ash: '#8a8d96',
+        ok: '#5fd1a0',
+        warn: '#f0b94e',
+        risk: '#e16f6f',
+      }
+    }
+  }
+}
+</script>
+
+<style>
+:root {
+  --ink-0: #0a0e1a;
+  --ink-1: #0e1320;
+  --ink-2: #131a2d;
+  --ink-3: #1a2238;
+  --silicon: #4A9EFF;
+  --silicon-glow: #74b8ff;
+  --ember: #FF6B35;
+  --bone: #E8E4D9;
+  --ash: #8a8d96;
+  --edge-1: rgba(255,255,255,0.04);
+  --edge-2: rgba(255,255,255,0.08);
+  --edge-3: rgba(255,255,255,0.14);
+}
+
+* {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+html { scroll-behavior: smooth; scroll-padding-top: 70px; }
+
+body {
+  font-family: 'Geist', 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei', system-ui, sans-serif;
+  background: var(--ink-0);
+  color: var(--bone);
+  font-feature-settings: 'ss01' on, 'ss02' on, 'cv11' on;
+  letter-spacing: 0;
+  overflow-x: hidden;
+  text-rendering: optimizeLegibility;
+}
+
+/* Tighten CJK rendering — Latin letter-spacing harms Chinese glyphs */
+:lang(zh), :lang(zh-Hans), :lang(zh-Hant) {
+  letter-spacing: 0;
+  font-feature-settings: 'palt' on;
+}
+
+/* Background atmosphere: layered noise + grid mesh */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background:
+    radial-gradient(circle at 18% 12%, rgba(74,158,255,0.06) 0, transparent 42%),
+    radial-gradient(circle at 82% 88%, rgba(255,107,53,0.04) 0, transparent 46%),
+    radial-gradient(circle at 50% 50%, rgba(116,184,255,0.025) 0, transparent 60%);
+  z-index: 0; pointer-events: none;
+}
+
+body::after {
+  content: '';
+  position: fixed; inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.014) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.014) 1px, transparent 1px);
+  background-size: 48px 48px;
+  z-index: 0; pointer-events: none;
+  mask-image: radial-gradient(ellipse at center, black 30%, transparent 80%);
+}
+
+main, header, footer { position: relative; z-index: 1; }
+
+/* Distinctive headings */
+h1, h2, h3, .display {
+  font-family: 'Fraunces', 'Noto Serif SC', 'Songti SC', 'Source Han Serif SC', serif;
+  font-variation-settings: 'opsz' 96, 'SOFT' 60;
+  letter-spacing: -0.01em;
+  font-weight: 500;
+}
+h1:lang(zh), h2:lang(zh), h3:lang(zh), .display:lang(zh),
+:lang(zh) h1, :lang(zh) h2, :lang(zh) h3, :lang(zh) .display {
+  letter-spacing: 0;
+  font-weight: 500;
+}
+
+.mono { font-family: 'JetBrains Mono', 'PingFang SC', 'Noto Sans SC', monospace; font-feature-settings: 'tnum' on, 'zero' on, 'ss02' on; }
+.tabular { font-variant-numeric: tabular-nums; }
+
+/* Etched line — recurring motif */
+.etched {
+  border-top: 1px solid var(--edge-2);
+  position: relative;
+}
+.etched::after {
+  content: '';
+  position: absolute; top: -2px; left: 0; right: 0;
+  height: 1px; background: rgba(0,0,0,0.4);
+}
+
+/* Confidence badge */
+.conf {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-family: 'JetBrains Mono', 'PingFang SC', 'Noto Sans SC', monospace;
+  font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase;
+  padding: 2px 6px; border: 1px solid var(--edge-2); border-radius: 2px;
+  cursor: help; position: relative; white-space: nowrap;
+}
+.conf-primary  { color: var(--ok); border-color: rgba(95,209,160,0.3); }
+.conf-secondary{ color: var(--warn); border-color: rgba(240,185,78,0.3); }
+.conf-estimate { color: #d4b35a; border-color: rgba(212,179,90,0.3); }
+.conf-unknown  { color: var(--risk); border-color: rgba(225,111,111,0.3); }
+.conf::before { content: '●'; font-size: 7px; line-height: 0; }
+
+/* Cycle phase chip */
+.phase-chip {
+  font-family: 'JetBrains Mono', 'PingFang SC', 'Noto Sans SC', monospace;
+  font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase;
+  padding: 3px 7px; border-radius: 2px;
+  background: rgba(74,158,255,0.08);
+  color: var(--silicon-glow);
+  border: 1px solid rgba(74,158,255,0.22);
+  white-space: nowrap;
+}
+.phase-A { background: rgba(95,209,160,0.08); color: var(--ok); border-color: rgba(95,209,160,0.22); }
+.phase-B { background: rgba(74,158,255,0.08); color: var(--silicon-glow); border-color: rgba(74,158,255,0.22); }
+.phase-C { background: rgba(240,185,78,0.08); color: var(--warn); border-color: rgba(240,185,78,0.22); }
+.phase-D { background: rgba(225,111,111,0.08); color: var(--risk); border-color: rgba(225,111,111,0.22); }
+
+/* Card foundation: NASA-document feel */
+.card {
+  background: linear-gradient(180deg, var(--ink-1) 0%, var(--ink-2) 100%);
+  border: 1px solid var(--edge-2);
+  border-radius: 4px;
+  position: relative;
+  overflow: hidden;
+}
+.card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.08) 50%, transparent);
+}
+.card-hover { transition: transform 0.4s cubic-bezier(.2,.8,.2,1), border-color 0.3s, box-shadow 0.4s; }
+.card-hover:hover {
+  transform: translateY(-2px);
+  border-color: rgba(74,158,255,0.3);
+  box-shadow: 0 8px 30px -10px rgba(74,158,255,0.15);
+}
+
+/* Section spacing + corner index */
+section {
+  position: relative;
+  padding: 90px 0;
+  scroll-margin-top: 70px;
+}
+.section-index {
+  font-family: 'JetBrains Mono', 'PingFang SC', 'Noto Sans SC', monospace;
+  font-size: 10px; letter-spacing: 0.2em;
+  color: var(--ash); text-transform: uppercase;
+  padding-bottom: 4px;
+  border-bottom: 1px dashed var(--edge-2);
+  display: inline-block;
+}
+
+/* Distinctive corner ticks */
+.tick-corner {
+  position: relative;
+}
+.tick-corner::before, .tick-corner::after {
+  content: ''; position: absolute; width: 8px; height: 8px;
+  border: 1px solid var(--silicon);
+  opacity: 0.6;
+}
+.tick-corner::before { top: -1px; left: -1px; border-right: none; border-bottom: none; }
+.tick-corner::after { bottom: -1px; right: -1px; border-left: none; border-top: none; }
+
+/* Tooltip — source info on confidence chip hover */
+.tooltip {
+  position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%);
+  background: var(--ink-3); border: 1px solid var(--edge-3); border-radius: 3px;
+  padding: 8px 10px; font-size: 11px; font-family: 'Geist', 'PingFang SC', 'Noto Sans SC', sans-serif; color: var(--bone);
+  min-width: 220px; max-width: 320px; line-height: 1.4; text-transform: none; letter-spacing: 0;
+  opacity: 0; pointer-events: none; transition: opacity 0.18s; z-index: 50;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+}
+.tooltip a { color: var(--silicon-glow); text-decoration: underline; word-break: break-all; }
+.conf:hover .tooltip, .has-tip:hover .tooltip { opacity: 1; }
+
+/* Data bar */
+.bar { height: 4px; background: var(--ink-3); border-radius: 1px; overflow: hidden; }
+.bar > span { display: block; height: 100%; background: linear-gradient(90deg, var(--silicon-dim, #2563b4), var(--silicon)); }
+
+/* Section divider — etched line with mono label */
+.section-rule {
+  display: flex; align-items: center; gap: 16px; margin: 12px 0 48px;
+}
+.section-rule::before { content: ''; flex: 1; height: 1px; background: var(--edge-2); }
+.section-rule-text {
+  font-family: 'JetBrains Mono', 'PingFang SC', 'Noto Sans SC', monospace; font-size: 10px;
+  letter-spacing: 0.25em; color: var(--ash); text-transform: uppercase;
+}
+
+/* Animated counter */
+.counter-digit {
+  font-family: 'JetBrains Mono', 'PingFang SC', 'Noto Sans SC', monospace;
+  font-variant-numeric: tabular-nums;
+  display: inline-block;
+}
+
+/* Scroll indicator */
+.scroll-hint {
+  position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%);
+  font-family: 'JetBrains Mono', 'PingFang SC', 'Noto Sans SC', monospace;
+  font-size: 10px; letter-spacing: 0.25em; color: var(--ash);
+  text-transform: uppercase;
+  display: flex; align-items: center; gap: 8px;
+}
+.scroll-hint::after {
+  content: ''; width: 1px; height: 24px;
+  background: linear-gradient(180deg, var(--ash), transparent);
+  animation: scrollPulse 1.8s ease-in-out infinite;
+}
+@keyframes scrollPulse {
+  0%, 100% { opacity: 0.3; transform: translateY(0); }
+  50% { opacity: 1; transform: translateY(4px); }
+}
+
+/* Process step animation */
+.process-step { transition: all 0.35s cubic-bezier(.2,.8,.2,1); cursor: pointer; }
+.process-step.active { background: linear-gradient(180deg, var(--ink-2), var(--ink-3)); border-color: rgba(74,158,255,0.5); transform: translateY(-4px); }
+.process-step .step-num { color: var(--ash); transition: color 0.3s; }
+.process-step.active .step-num { color: var(--silicon); }
+
+/* FinFET/GAA SVG container */
+.transistor-stage {
+  background: radial-gradient(circle at 50% 50%, #0e1320, #050813);
+  border: 1px solid var(--edge-2);
+  border-radius: 4px;
+  min-height: 280px;
+  position: relative;
+}
+
+/* Pipeline animation */
+.pipeline-instr {
+  position: absolute; top: 50%; transform: translate(-50%, -50%);
+  width: 36px; height: 28px; border-radius: 2px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'JetBrains Mono', 'PingFang SC', 'Noto Sans SC', monospace; font-size: 9px; font-weight: 600;
+  background: var(--silicon); color: var(--ink-0);
+  transition: left 0.6s linear, background 0.3s;
+}
+
+/* Node comparison: real pixel feel */
+.node-block {
+  display: inline-flex; align-items: flex-end; gap: 8px;
+  font-family: 'JetBrains Mono', 'PingFang SC', 'Noto Sans SC', monospace; font-size: 11px; color: var(--ash);
+}
+.node-pixel {
+  background: linear-gradient(180deg, var(--silicon), var(--silicon-dim));
+  border-radius: 1px;
+  transition: all 0.5s cubic-bezier(.2,.8,.2,1);
+}
+
+/* HBM stack */
+.hbm-die {
+  cursor: pointer; transition: all 0.35s cubic-bezier(.2,.8,.2,1);
+}
+.hbm-die:hover, .hbm-die.active {
+  transform: translateX(8px);
+  filter: brightness(1.3) drop-shadow(0 0 8px rgba(74,158,255,0.4));
+}
+
+/* Radar chart axes */
+.radar-axis { stroke: var(--edge-2); }
+.radar-label { font-family: 'JetBrains Mono', 'PingFang SC', 'Noto Sans SC', monospace; font-size: 10px; fill: var(--ash); letter-spacing: 0.08em; }
+
+/* Holdings dot */
+.holding-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--ember);
+  box-shadow: 0 0 8px var(--ember);
+  display: inline-block; margin-right: 6px;
+}
+
+/* Decision tree button */
+.choice-btn {
+  font-family: 'JetBrains Mono', 'PingFang SC', 'Noto Sans SC', monospace; font-size: 11px;
+  padding: 12px 18px; background: var(--ink-2); border: 1px solid var(--edge-2);
+  color: var(--bone); cursor: pointer; transition: all 0.2s;
+  letter-spacing: 0.04em; border-radius: 2px;
+}
+.choice-btn:hover { border-color: var(--silicon); background: rgba(74,158,255,0.06); transform: translateY(-1px); }
+.choice-btn.selected { border-color: var(--silicon); background: rgba(74,158,255,0.1); color: var(--silicon-glow); }
+
+/* Nav underline */
+.nav-link { position: relative; color: var(--ash); transition: color 0.2s; }
+.nav-link:hover, .nav-link.active { color: var(--bone); }
+.nav-link.active::after {
+  content: ''; position: absolute; bottom: -6px; left: 0; right: 0;
+  height: 1px; background: var(--silicon);
+}
+
+/* Pipeline node */
+.pipe-node {
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(.2,.8,.2,1);
+}
+.pipe-node:hover { filter: brightness(1.3); }
+
+/* Gauge */
+.gauge-arc { stroke-linecap: round; }
+
+/* Subtle text shadow for display */
+.display-shadow { text-shadow: 0 1px 0 rgba(0,0,0,0.5); }
+
+/* Mobile tightening */
+@media (max-width: 768px) {
+  section { padding: 60px 0; }
+  h1 { font-size: 2.2rem !important; line-height: 1.05; }
+  h2 { font-size: 1.5rem !important; }
+}
+
+/* Grain overlay */
+.grain {
+  position: absolute; inset: 0; opacity: 0.04; pointer-events: none; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='1.4' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* Pulse on phase chip when actively shown */
+.phase-pulse { animation: phasePulse 2.4s ease-in-out infinite; }
+@keyframes phasePulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(95,209,160,0.4); }
+  50% { box-shadow: 0 0 0 4px rgba(95,209,160,0); }
+}
+
+/* Layer peel-back for CoWoS */
+.cowos-layer {
+  cursor: pointer; transition: transform 0.4s cubic-bezier(.2,.8,.2,1), opacity 0.3s;
+}
+.cowos-layer.peeled { transform: translateX(60px); opacity: 0.4; }
+
+/* Draggable chiplet */
+.chiplet {
+  cursor: grab; touch-action: none;
+  user-select: none;
+}
+.chiplet:active { cursor: grabbing; }
+.chiplet-drop {
+  border: 1px dashed var(--edge-3);
+  background: rgba(74,158,255,0.02);
+  border-radius: 2px;
+  min-height: 70px;
+  transition: all 0.2s;
+}
+.chiplet-drop.over { border-color: var(--silicon); background: rgba(74,158,255,0.08); }
+
+/* Watermark for screenshots */
+.watermark {
+  position: absolute; bottom: 14px; right: 18px;
+  font-family: 'JetBrains Mono', 'PingFang SC', 'Noto Sans SC', monospace;
+  font-size: 9px; letter-spacing: 0.18em;
+  color: var(--ash); opacity: 0.5; pointer-events: none;
+  text-transform: uppercase;
+}
+
+/* Smaller helper text */
+.caps { font-family: 'JetBrains Mono', 'PingFang SC', 'Noto Sans SC', monospace; font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ash); }
+.divider-x { display: inline-block; width: 14px; height: 1px; background: var(--ash); vertical-align: middle; margin: 0 8px; }
+
+</style>
+</head>
+<body class="font-sans">
+
+<!-- ============================================================
+     NAV
+     ============================================================ -->
+<header class="fixed top-0 inset-x-0 z-50 backdrop-blur-md" style="background: rgba(10,14,26,0.78); border-bottom: 1px solid var(--edge-2);">
+  <div class="max-w-[1400px] mx-auto px-6 py-3 flex items-center justify-between gap-6">
+    <a href="#top" class="flex items-center gap-2.5 group">
+      <svg width="22" height="22" viewBox="0 0 22 22" class="opacity-90 group-hover:opacity-100 transition">
+        <rect x="2" y="2" width="18" height="18" rx="1" fill="none" stroke="#4A9EFF" stroke-width="0.8"/>
+        <rect x="6" y="6" width="10" height="10" rx="0.5" fill="none" stroke="#4A9EFF" stroke-width="0.8"/>
+        <line x1="0" y1="6" x2="2" y2="6" stroke="#4A9EFF" stroke-width="0.8"/>
+        <line x1="0" y1="16" x2="2" y2="16" stroke="#4A9EFF" stroke-width="0.8"/>
+        <line x1="20" y1="6" x2="22" y2="6" stroke="#4A9EFF" stroke-width="0.8"/>
+        <line x1="20" y1="16" x2="22" y2="16" stroke="#4A9EFF" stroke-width="0.8"/>
+        <line x1="6" y1="0" x2="6" y2="2" stroke="#4A9EFF" stroke-width="0.8"/>
+        <line x1="16" y1="0" x2="16" y2="2" stroke="#4A9EFF" stroke-width="0.8"/>
+        <line x1="6" y1="20" x2="6" y2="22" stroke="#4A9EFF" stroke-width="0.8"/>
+        <line x1="16" y1="20" x2="16" y2="22" stroke="#4A9EFF" stroke-width="0.8"/>
+      </svg>
+      <span class="font-mono text-[11px] tracking-[0.22em] text-bone/85">SEMI · RESEARCH · STATION</span>
+    </a>
+    <nav class="hidden md:flex items-center gap-7 font-mono text-[11px] tracking-[0.14em] uppercase">
+      <a href="#popsci" class="nav-link">00 · 科普</a>
+      <a href="#cpu" class="nav-link">01 · CPU</a>
+      <a href="#gpu" class="nav-link">02 · GPU</a>
+      <a href="#memory" class="nav-link">03 · 存储</a>
+      <a href="#foundry" class="nav-link">04 · 制程</a>
+      <a href="#equipment" class="nav-link">05 · 设备</a>
+      <a href="#packaging" class="nav-link">06 · 封装</a>
+      <a href="#investment" class="nav-link">07 · 投资</a>
+    </nav>
+    <div class="hidden lg:flex items-center gap-2 font-mono text-[10px] tracking-[0.18em] text-ash uppercase">
+      <span class="w-1.5 h-1.5 rounded-full bg-ok phase-pulse"></span>
+      <span>v.2026.05.21</span>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- ============================================================
+     HERO
+     ============================================================ -->
+<section class="pt-32 pb-20 relative">
+  <div class="grain"></div>
+  <div class="max-w-[1400px] mx-auto px-6">
+    <!-- Top meta strip -->
+    <div class="flex flex-wrap items-center gap-3 mb-12">
+      <span class="caps">研究站 ·</span>
+      <span class="caps text-bone/70">By Tom</span>
+      <span class="divider-x"></span>
+      <span class="caps">快照 2026·05·21</span>
+      <span class="divider-x"></span>
+      <span class="phase-chip phase-A phase-pulse">AI Capex · Phase A · 中段</span>
+    </div>
+
+    <!-- Headline grid -->
+    <div class="grid lg:grid-cols-12 gap-8 items-end">
+      <div class="lg:col-span-8">
+        <h1 class="font-display display-shadow text-[clamp(2.6rem,7vw,5.8rem)] leading-[0.96] text-bone">
+          半导体 — 文明的<br>
+          <span style="background: linear-gradient(180deg, #E8E4D9 0%, #4A9EFF 120%); -webkit-background-clip: text; background-clip: text; color: transparent;">最小可调度单元</span>
+        </h1>
+        <p class="mt-6 font-display italic text-ash text-lg max-w-2xl leading-relaxed">
+          <span class="text-bone/80">文明的最小可调度单元。</span><br>
+          沙子变成晶圆,晶圆变成裸片,裸片再变成
+          调度地球智能的算力机柜。
+        </p>
+      </div>
+      <div class="lg:col-span-4 lg:pb-4">
+        <div class="card p-5 tick-corner">
+          <div class="caps mb-3">实时 · 自 2026·01·01 起</div>
+          <div class="font-mono tabular text-[2.3rem] leading-none text-bone" id="chipCounter">000,000,000</div>
+          <div class="caps mt-2 text-bone/60">已产出的先进制程裸片<span class="text-ember">*</span></div>
+          <div class="text-[10px] text-ash mt-2 font-mono">
+            <span class="text-ember">*</span> ≈ 5/4/3nm 晶圆 × 约 600 颗裸片 @ 70% 良率<br>
+            <span class="text-ash/60">基于 TSMC 月产能的估算</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Three-part promise strip -->
+    <div class="grid md:grid-cols-3 gap-px mt-20 etched border border-edge-2 bg-edge-2">
+      <div class="bg-ink-0 p-7">
+        <div class="font-mono text-[10px] tracking-[0.22em] text-silicon mb-2">LAYER · 00</div>
+        <div class="font-display text-2xl text-bone mb-2">从沙到硅</div>
+        <div class="text-sm text-ash leading-relaxed">八道大工序、隐形的化学反应、单片晶圆 1000+ 道工艺关卡。如今的晶体管,只有 12 个原子宽。</div>
+      </div>
+      <div class="bg-ink-0 p-7">
+        <div class="font-mono text-[10px] tracking-[0.22em] text-silicon mb-2">LAYER · 01–06</div>
+        <div class="font-display text-2xl text-bone mb-2">供应链的六重环</div>
+        <div class="text-sm text-ash leading-relaxed">CPU 路线 · GPU 与 AI 加速器 · 存储 · 晶圆代工 · 设备 · 先进封装。每一环都有自己的卡脖子点。</div>
+      </div>
+      <div class="bg-ink-0 p-7">
+        <div class="font-mono text-[10px] tracking-[0.22em] text-silicon mb-2">LAYER · 07</div>
+        <div class="font-display text-2xl text-bone mb-2">钱沉在哪里</div>
+        <div class="text-sm text-ash leading-relaxed">F3·E 算力管线、带估值上下文的观察名单、周期仪表盘。研究记录,不构成投资建议。</div>
+      </div>
+    </div>
+
+    <div class="scroll-hint">下滑 · 进入 · 晶圆</div>
+  </div>
+</section>
+
+<!-- ============================================================
+     SECTION 0 — POPSCI · 一颗芯片是什么
+     ============================================================ -->
+<section id="popsci" x-data="popsci()" class="border-t border-edge-2">
+  <div class="max-w-[1400px] mx-auto px-6">
+    <div class="grid lg:grid-cols-12 gap-12 mb-16">
+      <div class="lg:col-span-3">
+        <span class="section-index">00 · POPSCI</span>
+        <h2 class="font-display text-4xl text-bone mt-4 leading-tight">一颗芯片<br>是怎样炼成的</h2>
+      </div>
+      <div class="lg:col-span-7 lg:col-start-5 self-end">
+        <p class="text-bone/80 text-lg leading-relaxed font-display italic">
+          一片硅晶圆以抛光镜面的姿态进入晶圆厂,一年之后,以成品裸片的形态离开。
+          这两个时刻之间,是 <span class="text-bone">八道大工序</span>、
+          一千多道独立工艺步骤,每一步都已经走到了
+          化学与物理所允许的极限。
+        </p>
+        <p class="text-ash text-sm mt-3 max-w-3xl">
+          下方每张卡片回答一个问题,点击展开。右侧面板展示晶体管本身的样子,
+          以及它如何在一代代制程中持续缩小。
+        </p>
+      </div>
+    </div>
+
+    <!-- 8-step process cards -->
+    <div class="section-rule"><span class="section-rule-text">↳ 0.1 · 八道大工序</span></div>
+
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+      <template x-for="(step, i) in steps" :key="i">
+        <button @click="active = i" class="card card-hover process-step text-left p-5"
+                :class="active === i && 'active'">
+          <div class="flex items-baseline justify-between mb-3">
+            <span class="step-num font-mono text-[10px] tracking-[0.22em]" x-text="'0' + (i+1)"></span>
+            <span class="font-mono text-[9px] tracking-[0.16em] text-ash uppercase" x-text="step.dur"></span>
+          </div>
+          <div class="font-display text-xl text-bone leading-tight mb-1" x-text="step.t"></div>
+          <div class="text-[12px] text-ash leading-snug" x-text="step.s"></div>
+        </button>
+      </template>
+    </div>
+
+    <!-- Expanded detail -->
+    <div class="mt-6 card p-7 tick-corner relative" x-show="active !== null" x-transition>
+      <div class="watermark">SEMI·RS · 2026.05.21</div>
+      <template x-if="active !== null">
+        <div class="grid md:grid-cols-12 gap-8">
+          <div class="md:col-span-5">
+            <div class="caps mb-2">工序 <span x-text="'0' + (active+1)"></span> · 详解</div>
+            <h3 class="font-display text-3xl text-bone mb-3" x-text="steps[active].t"></h3>
+            <p class="text-bone/85 text-[15px] leading-relaxed" x-text="steps[active].long"></p>
+            <div class="mt-5 caps">现实考据</div>
+            <p class="text-ember text-sm italic mt-1 leading-relaxed" x-text="steps[active].reality"></p>
+          </div>
+          <div class="md:col-span-4 border-l border-edge-2 pl-7">
+            <div class="caps mb-3">设备厂商</div>
+            <div class="space-y-2.5">
+              <template x-for="v in steps[active].vendors" :key="v.t">
+                <div class="flex items-baseline justify-between border-b border-edge-1 pb-2">
+                  <div>
+                    <span class="font-mono text-bone text-sm" x-text="v.t"></span>
+                    <span class="text-ash text-xs ml-2" x-text="v.r"></span>
+                  </div>
+                  <span class="font-mono text-[10px] text-silicon" x-text="v.share"></span>
+                </div>
+              </template>
+            </div>
+          </div>
+          <div class="md:col-span-3 border-l border-edge-2 pl-7">
+            <div class="caps mb-3">数字面板</div>
+            <template x-for="n in steps[active].nums" :key="n.k">
+              <div class="mb-4">
+                <div class="font-mono text-[2.1rem] text-bone leading-none tabular" x-text="n.v"></div>
+                <div class="text-xs text-ash mt-1" x-text="n.k"></div>
+              </div>
+            </template>
+          </div>
+        </div>
+      </template>
+    </div>
+
+    <!-- Transistor 3D -->
+    <div class="section-rule mt-24"><span class="section-rule-text">↳ 0.2 · 晶体管的四代演化</span></div>
+
+    <div class="grid lg:grid-cols-12 gap-8 items-stretch">
+      <div class="lg:col-span-5 card p-6 tick-corner transistor-stage flex items-center justify-center" x-data="{ stage: 'finfet' }">
+        <svg viewBox="0 0 320 220" class="w-full max-w-[420px]">
+          <defs>
+            <linearGradient id="finGrad" x1="0" x2="0" y1="0" y2="1">
+              <stop offset="0" stop-color="#4A9EFF" stop-opacity="0.9"/>
+              <stop offset="1" stop-color="#1d4d8a" stop-opacity="0.7"/>
+            </linearGradient>
+            <linearGradient id="substrate" x1="0" x2="0" y1="0" y2="1">
+              <stop offset="0" stop-color="#1a2238"/>
+              <stop offset="1" stop-color="#0a0e1a"/>
+            </linearGradient>
+          </defs>
+
+          <!-- substrate -->
+          <rect x="20" y="150" width="280" height="50" fill="url(#substrate)" stroke="#222b44"/>
+          <text x="160" y="190" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#8a8d96" letter-spacing="2">SILICON SUBSTRATE</text>
+
+          <!-- PLANAR (28nm-) -->
+          <g x-show="stage === 'planar'" x-transition.opacity>
+            <rect x="60" y="130" width="200" height="20" fill="url(#finGrad)"/>
+            <rect x="140" y="100" width="40" height="30" fill="#FF6B35" opacity="0.8"/>
+            <text x="160" y="92" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#E8E4D9">GATE</text>
+            <text x="80" y="125" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="#74b8ff">SOURCE</text>
+            <text x="240" y="125" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="#74b8ff">DRAIN</text>
+            <text x="160" y="60" text-anchor="middle" font-family="Fraunces" font-size="13" fill="#E8E4D9">Planar MOSFET · 28nm 及更早</text>
+          </g>
+
+          <!-- FinFET (16nm – 5nm) -->
+          <g x-show="stage === 'finfet'" x-transition.opacity>
+            <!-- fins (vertical) -->
+            <rect x="100" y="100" width="8" height="50" fill="url(#finGrad)"/>
+            <rect x="120" y="100" width="8" height="50" fill="url(#finGrad)"/>
+            <rect x="140" y="100" width="8" height="50" fill="url(#finGrad)"/>
+            <rect x="160" y="100" width="8" height="50" fill="url(#finGrad)"/>
+            <rect x="180" y="100" width="8" height="50" fill="url(#finGrad)"/>
+            <rect x="200" y="100" width="8" height="50" fill="url(#finGrad)"/>
+            <!-- gate wraps over -->
+            <rect x="80" y="80" width="148" height="22" fill="#FF6B35" opacity="0.78"/>
+            <text x="154" y="74" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#E8E4D9">GATE</text>
+            <text x="60" y="110" font-family="JetBrains Mono" font-size="8" fill="#74b8ff">FIN</text>
+            <text x="160" y="60" text-anchor="middle" font-family="Fraunces" font-size="13" fill="#E8E4D9">FinFET · 16nm 到 5nm</text>
+          </g>
+
+          <!-- GAA (3nm+) -->
+          <g x-show="stage === 'gaa'" x-transition.opacity>
+            <!-- horizontal nanosheets -->
+            <rect x="90" y="92" width="130" height="6" fill="url(#finGrad)"/>
+            <rect x="90" y="106" width="130" height="6" fill="url(#finGrad)"/>
+            <rect x="90" y="120" width="130" height="6" fill="url(#finGrad)"/>
+            <rect x="90" y="134" width="130" height="6" fill="url(#finGrad)"/>
+            <!-- gate fully wraps -->
+            <rect x="120" y="80" width="70" height="68" fill="none" stroke="#FF6B35" stroke-width="3" rx="2"/>
+            <text x="155" y="76" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#FF6B35">GATE WRAPS</text>
+            <text x="60" y="118" font-family="JetBrains Mono" font-size="8" fill="#74b8ff">NANO·SHEET</text>
+            <text x="160" y="60" text-anchor="middle" font-family="Fraunces" font-size="13" fill="#E8E4D9">GAA 环绕栅 · 3nm 及以下</text>
+          </g>
+
+          <!-- CFET (future) -->
+          <g x-show="stage === 'cfet'" x-transition.opacity>
+            <rect x="100" y="80" width="120" height="6" fill="#FF6B35" opacity="0.7"/>
+            <rect x="100" y="92" width="120" height="6" fill="url(#finGrad)"/>
+            <rect x="100" y="104" width="120" height="6" fill="url(#finGrad)"/>
+            <rect x="100" y="118" width="120" height="6" fill="#FF6B35" opacity="0.7"/>
+            <rect x="100" y="130" width="120" height="6" fill="url(#finGrad)"/>
+            <rect x="100" y="142" width="120" height="6" fill="url(#finGrad)"/>
+            <text x="55" y="98" font-family="JetBrains Mono" font-size="8" fill="#FF6B35">PFET</text>
+            <text x="55" y="138" font-family="JetBrains Mono" font-size="8" fill="#4A9EFF">NFET</text>
+            <text x="160" y="60" text-anchor="middle" font-family="Fraunces" font-size="13" fill="#E8E4D9">CFET · 堆叠未来(~A14 时代)</text>
+          </g>
+
+          <!-- ground -->
+          <line x1="20" y1="200" x2="300" y2="200" stroke="#222b44" stroke-width="0.5"/>
+        </svg>
+
+        <div class="absolute bottom-4 left-0 right-0 flex items-center justify-center gap-2 px-4">
+          <button class="choice-btn text-[10px]" :class="stage==='planar' && 'selected'" @click="stage='planar'">PLANAR</button>
+          <button class="choice-btn text-[10px]" :class="stage==='finfet' && 'selected'" @click="stage='finfet'">FINFET</button>
+          <button class="choice-btn text-[10px]" :class="stage==='gaa' && 'selected'" @click="stage='gaa'">GAA</button>
+          <button class="choice-btn text-[10px]" :class="stage==='cfet' && 'selected'" @click="stage='cfet'">CFET</button>
+        </div>
+      </div>
+
+      <div class="lg:col-span-7">
+        <div class="grid grid-cols-2 gap-px bg-edge-2 border border-edge-2 etched">
+          <div class="bg-ink-0 p-6">
+            <div class="caps mb-2">为什么重要</div>
+            <p class="text-bone/85 text-[14px] leading-relaxed">
+              每一代晶体管结构的诞生,都是为了在栅极越缩越小时,
+              压住从侧面漏掉的电流。<span class="text-bone">Planar(平面)</span>
+              一直撑到 28nm。<span class="text-bone">FinFET</span>(立起来的 3D 鳍片)
+              扛着行业从 16nm 走到 5nm。<span class="text-bone">GAA 纳米片</span>
+              在 3nm 及以下接棒——此时沟道只有十二个原子宽,
+              栅极必须从物理上把它整圈包住。
+            </p>
+          </div>
+          <div class="bg-ink-0 p-6">
+            <div class="caps mb-2">反直觉事实</div>
+            <p class="font-display italic text-ember text-[15px] leading-relaxed">
+              "3nm" 这个标签是营销叫法。TSMC N3 的实际栅极物理长度约为
+              16nm,"3nm" 指的是相对基准节点的逻辑密度。
+            </p>
+            <p class="text-ash text-[12px] mt-2">
+              来源:ASML / IEEE Spectrum 2024-25 关于工艺节点命名的回顾。
+            </p>
+          </div>
+          <div class="bg-ink-0 p-6">
+            <div class="caps mb-2">漏电问题</div>
+            <p class="text-bone/85 text-[14px] leading-relaxed">
+              在 7nm 以下,平面晶体管漏电严重到根本关不干净。
+              FinFET 是三维方向上的解;GAA 则把栅极包覆四面。
+              <span class="text-bone">CFET</span> 把 NFET 直接叠在 PFET 上方以多抢面积——
+              TSMC 与 imec 把它瞄准在 A14 / A10 时代(约 2028 年以后)。
+            </p>
+          </div>
+          <div class="bg-ink-0 p-6">
+            <div class="caps mb-2">工艺驱动力</div>
+            <p class="text-bone/85 text-[14px] leading-relaxed">
+              GAA 正是把整个代工业逼上 <span class="text-bone">High-NA EUV</span> 的关键:
+              纳米片太薄,常规光刻已经无法成像。
+              至于谁家手上有 High-NA,见 §04。
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Moore's law timeline -->
+    <div class="section-rule mt-24"><span class="section-rule-text">↳ 0.3 · 摩尔定律 1971 — 2026</span></div>
+
+    <div class="card p-8 tick-corner relative">
+      <div class="watermark">SEMI·RS · 2026.05.21</div>
+      <div class="flex flex-wrap items-end justify-between mb-6 gap-4">
+        <div>
+          <h3 class="font-display text-3xl text-bone">从 2,300 到 208,000,000,000</h3>
+          <p class="text-ash text-sm mt-2 max-w-xl">
+            历年旗舰芯片的晶体管数量,对数坐标。
+            沿曲线拖动光标查看对应芯片;切换虚线
+            可将真实轨迹与教科书式的"两年翻一番"摩尔定律理想线对照。
+          </p>
+        </div>
+        <div class="flex items-center gap-3" x-data="{ showIdeal: true }">
+          <button class="choice-btn text-[10px]" :class="showIdeal && 'selected'" @click="showIdeal = !showIdeal; window.toggleIdeal && window.toggleIdeal(showIdeal)">
+            <span x-text="showIdeal ? '✓ 摩尔理想线' : '+ 摩尔理想线'"></span>
+          </button>
+        </div>
+      </div>
+      <div id="mooreChart" class="w-full" style="height: 380px;"></div>
+      <div class="grid md:grid-cols-3 gap-px mt-6 bg-edge-2 border border-edge-2">
+        <div class="bg-ink-0 p-4">
+          <div class="caps">1971 · 4004</div>
+          <div class="font-mono tabular text-2xl text-bone mt-1">2,300</div>
+          <div class="text-xs text-ash">晶体管 · 10 μm</div>
+        </div>
+        <div class="bg-ink-0 p-4">
+          <div class="caps">2022 · H100</div>
+          <div class="font-mono tabular text-2xl text-bone mt-1">80 B</div>
+          <div class="text-xs text-ash">晶体管 · TSMC 4N</div>
+        </div>
+        <div class="bg-ink-0 p-4">
+          <div class="caps">2024 · B200</div>
+          <div class="font-mono tabular text-2xl text-ember mt-1">208 B</div>
+          <div class="text-xs text-ash">晶体管 · 双 die · 4NP</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     SECTION 1 — CPU PARTIES
+     ============================================================ -->
+<section id="cpu" class="border-t border-edge-2" x-data="cpuModule()">
+  <div class="max-w-[1400px] mx-auto px-6">
+    <div class="grid lg:grid-cols-12 gap-12 mb-16">
+      <div class="lg:col-span-3">
+        <span class="section-index">01 · CPU</span>
+        <h2 class="font-display text-4xl text-bone mt-4 leading-tight">四派之争 ·<br>谁还在写指令集</h2>
+      </div>
+      <div class="lg:col-span-7 lg:col-start-5 self-end">
+        <p class="text-bone/80 text-lg leading-relaxed font-display italic">
+          CPU 的世界已经收敛到四条路线。<span class="text-bone">x86</span> 仍占据数据中心的大半江山,
+          但份额每个季度都在掉。<span class="text-bone">ARM</span>
+          拿下了所有手机,正在攻占云端。<span class="text-bone">RISC-V</span>
+          是开源的起义军。<span class="text-bone">Apple Silicon</span>
+          则是一家垂直整合的公司,以一己之力跑赢全部对手。
+        </p>
+      </div>
+    </div>
+
+    <!-- Four-party cards -->
+    <div class="section-rule"><span class="section-rule-text">↳ 1.1 · 四派 · 2026 Q1 数据中心份额</span></div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3" x-data="{ flip: -1 }">
+      <template x-for="(p, i) in parties" :key="i">
+        <div class="relative" style="perspective: 1200px; min-height: 360px;">
+          <div class="absolute inset-0 transition-transform duration-700" style="transform-style: preserve-3d;" :style="flip === i ? 'transform: rotateY(180deg)' : ''">
+            <!-- Front -->
+            <div class="absolute inset-0 card p-6 tick-corner flex flex-col" style="backface-visibility: hidden;">
+              <div class="flex items-baseline justify-between mb-4">
+                <span class="font-mono text-[10px] tracking-[0.2em] text-silicon" x-text="p.tag"></span>
+                <span class="phase-chip" :class="p.phaseCls" x-text="p.phase"></span>
+              </div>
+              <h3 class="font-display text-2xl text-bone leading-tight" x-text="p.name"></h3>
+              <div class="caps mt-1" x-text="p.subtitle"></div>
+              <div class="mt-5 space-y-2.5 text-[12px]">
+                <div class="flex justify-between border-b border-edge-1 pb-1.5">
+                  <span class="text-ash">授权模式</span><span class="text-bone text-right" x-text="p.lic"></span>
+                </div>
+                <div class="flex justify-between border-b border-edge-1 pb-1.5">
+                  <span class="text-ash">代表玩家</span><span class="text-bone text-right" x-text="p.reps"></span>
+                </div>
+                <div class="flex justify-between border-b border-edge-1 pb-1.5">
+                  <span class="text-ash">主要场景</span><span class="text-bone text-right" x-text="p.use"></span>
+                </div>
+              </div>
+              <div class="mt-5 pt-5 border-t border-edge-2 flex-1">
+                <div class="caps mb-1.5">2026 Q1 · 数据中心份额</div>
+                <div class="flex items-baseline justify-between mb-1">
+                  <span class="font-mono tabular text-3xl text-bone" x-text="p.share"></span>
+                  <span class="font-mono text-[10px]" :class="p.trendCls" x-text="p.trend"></span>
+                </div>
+                <div class="bar"><span :style="'width:' + p.shareNum + '%;'"></span></div>
+              </div>
+              <button class="mt-5 choice-btn self-start" @click="flip = i">查看投资观点 →</button>
+            </div>
+            <!-- Back -->
+            <div class="absolute inset-0 card p-6 tick-corner flex flex-col" style="backface-visibility: hidden; transform: rotateY(180deg);">
+              <div class="caps mb-2">观点 · 风险 · 代码</div>
+              <h3 class="font-display text-xl text-bone mb-3" x-text="p.name"></h3>
+              <p class="text-bone/90 text-[13px] leading-relaxed mb-3" x-text="p.bet"></p>
+              <div class="text-[12px] text-risk italic mb-3">
+                <span class="caps text-risk/80">风险 · </span><span x-text="p.risk"></span>
+              </div>
+              <div class="mt-auto pt-4 border-t border-edge-2">
+                <div class="caps mb-1">股票代码</div>
+                <div class="font-mono tabular text-bone text-sm" x-text="p.tickers"></div>
+                <button class="mt-3 choice-btn text-[10px]" @click="flip = -1">← 返回</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </template>
+    </div>
+
+    <!-- Pipeline animation -->
+    <div class="section-rule mt-24"><span class="section-rule-text">↳ 1.2 · 5 级流水线 · 每颗 CPU 在做的事</span></div>
+
+    <div class="card p-7 tick-corner relative" x-data="pipelineDemo()" x-init="init()">
+      <div class="watermark">SEMI·RS · 2026.05.21</div>
+      <div class="flex flex-wrap items-end justify-between mb-6 gap-4">
+        <div>
+          <h3 class="font-display text-2xl text-bone">看四条指令依次进入流水线</h3>
+          <p class="text-ash text-sm mt-1 max-w-2xl">
+            每个方块代表一条指令,依次穿过五个时钟级。
+            切换 <span class="text-bone">分支预测失败</span> 可以看到猜错时的代价:
+            整条流水线上的在途指令必须全部清空(flush)。
+          </p>
+        </div>
+        <div class="flex gap-2">
+          <button class="choice-btn" :class="mode==='inorder' && 'selected'" @click="mode='inorder'; restart()">顺序执行</button>
+          <button class="choice-btn" :class="mode==='ooo' && 'selected'" @click="mode='ooo'; restart()">乱序执行</button>
+          <button class="choice-btn" :class="mode==='mispredict' && 'selected'" @click="mode='mispredict'; restart()">分支预测失败</button>
+        </div>
+      </div>
+
+      <div class="relative" style="height: 200px;">
+        <!-- Stage labels -->
+        <div class="grid grid-cols-5 gap-0 h-full border border-edge-2 rounded-sm relative bg-ink-1">
+          <template x-for="(s,i) in stages" :key="i">
+            <div class="border-r border-edge-2 last:border-r-0 relative flex flex-col justify-between p-3">
+              <div class="font-mono text-[10px] tracking-[0.18em] text-silicon" x-text="'S' + (i+1)"></div>
+              <div class="font-display text-bone text-sm" x-text="s.name"></div>
+              <div class="caps text-[9px]" x-text="s.short"></div>
+            </div>
+          </template>
+          <!-- Instructions -->
+          <template x-for="(inst,i) in instructions" :key="i">
+            <div class="pipeline-instr"
+                 :style="`left: ${inst.x}%; background: ${inst.flushed ? '#e16f6f' : (inst.color)}`"
+                 x-text="inst.label"></div>
+          </template>
+        </div>
+      </div>
+      <div class="mt-5 grid md:grid-cols-3 gap-px bg-edge-2 border border-edge-2">
+        <div class="bg-ink-0 p-3 text-xs"><span class="caps">时钟周期</span> <span class="font-mono tabular text-bone ml-2 text-lg" x-text="cycle"></span></div>
+        <div class="bg-ink-0 p-3 text-xs"><span class="caps">吞吐</span> <span class="font-mono tabular text-bone ml-2 text-lg" x-text="throughput.toFixed(2) + ' IPC'"></span></div>
+        <div class="bg-ink-0 p-3 text-xs"><span class="caps">已清空</span> <span class="font-mono tabular text-risk ml-2 text-lg" x-text="flushed"></span></div>
+      </div>
+      <p class="mt-4 text-ash text-xs max-w-3xl">
+        真实 CPU 深度通常为 14–20 级,同时有上百条指令在途,但
+        五级流水线的抽象,忠实地反映了现代编译器和分支预测器
+        正在优化的目标。深流水线上一次预测失败,代价可达 15–20 个周期。
+      </p>
+    </div>
+
+    <!-- M5 vs Core Ultra -->
+    <div class="section-rule mt-24"><span class="section-rule-text">↳ 1.3 · 对决 · Apple M5 Max vs Intel Core Ultra 9 285K</span></div>
+
+    <div class="card p-7 tick-corner relative">
+      <div class="watermark">SEMI·RS · 2026.05.21</div>
+      <div class="grid md:grid-cols-12 gap-6 items-center">
+        <div class="md:col-span-5">
+          <div class="caps mb-2">Geekbench 6 · 2026 年 3 月</div>
+          <h3 class="font-display text-2xl text-bone leading-tight">
+            Apple 单核领先 <span class="text-ember">25%</span>、多核领先 <span class="text-ember">25%</span>——而功耗不到对方一半。
+          </h3>
+          <p class="text-ash text-sm mt-3 leading-relaxed">
+            注意:Geekbench 6.7 新增了对 Intel Binary Optimization Tool 的识别——
+            该工具此前将 Core Ultra 分数虚高最多 40%。下方数据为
+            识别后的分数。鼠标悬停可见来源链接。
+          </p>
+          <div class="mt-5 caps">每瓦性能结论</div>
+          <p class="text-bone text-base font-display italic mt-1">
+            "在等价任务下,M 系列的每瓦性能约为最新一代 Intel Core Ultra 的 3 倍。"
+          </p>
+        </div>
+        <div class="md:col-span-7">
+          <div class="grid grid-cols-2 gap-px bg-edge-2 border border-edge-2">
+            <!-- Apple -->
+            <div class="bg-ink-0 p-5">
+              <div class="flex items-baseline justify-between mb-3">
+                <div>
+                  <div class="font-display text-xl text-bone">Apple M5 Max</div>
+                  <div class="caps">TSMC N3P · 18 核 · 约 45W 典型功耗</div>
+                </div>
+                <span class="phase-chip phase-A">Phase A</span>
+              </div>
+              <div class="space-y-3 mt-4">
+                <div>
+                  <div class="flex justify-between text-xs"><span class="caps">单核</span><span class="font-mono tabular text-bone">4,268</span></div>
+                  <div class="bar mt-1"><span style="width: 100%; background: linear-gradient(90deg,#FF6B35,#FF9061);"></span></div>
+                </div>
+                <div>
+                  <div class="flex justify-between text-xs"><span class="caps">多核</span><span class="font-mono tabular text-bone">29,233</span></div>
+                  <div class="bar mt-1"><span style="width: 100%; background: linear-gradient(90deg,#FF6B35,#FF9061);"></span></div>
+                </div>
+              </div>
+              <div class="mt-4 text-[10px] text-ash flex items-center gap-2">
+                <span class="conf conf-secondary">⚠ 二手来源
+                  <span class="tooltip">
+                    macrumors.com/2026/03/05/m5-max-geekbench-benchmarks/<br>
+                    多核成绩超过 M3 Ultra 的 27,726;单核较 M4 Max +9%。
+                  </span>
+                </span>
+              </div>
+            </div>
+            <!-- Intel -->
+            <div class="bg-ink-0 p-5">
+              <div class="flex items-baseline justify-between mb-3">
+                <div>
+                  <div class="font-display text-xl text-bone">Core Ultra 9 285K</div>
+                  <div class="caps">Arrow Lake · 24 核 · 125W TDP</div>
+                </div>
+                <span class="phase-chip phase-D">Phase D</span>
+              </div>
+              <div class="space-y-3 mt-4">
+                <div>
+                  <div class="flex justify-between text-xs"><span class="caps">单核</span><span class="font-mono tabular text-bone">3,420</span></div>
+                  <div class="bar mt-1"><span style="width: 80.1%;"></span></div>
+                </div>
+                <div>
+                  <div class="flex justify-between text-xs"><span class="caps">多核</span><span class="font-mono tabular text-bone">23,376</span></div>
+                  <div class="bar mt-1"><span style="width: 80.0%;"></span></div>
+                </div>
+              </div>
+              <div class="mt-4 text-[10px] text-ash flex items-center gap-2">
+                <span class="conf conf-secondary">⚠ 二手来源
+                  <span class="tooltip">
+                    tomshardware.com — Intel BOT 曾将分数虚高最多 40%;GB 6.7 已能识别并标注。
+                  </span>
+                </span>
+                <span class="conf conf-unknown">? 需注意</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Power -->
+          <div class="grid grid-cols-2 gap-px bg-edge-2 border border-edge-2 mt-px">
+            <div class="bg-ink-0 p-3 text-xs">
+              <span class="caps">功耗</span>
+              <div class="font-mono tabular text-bone text-sm mt-1">~45 W 典型(TDP 级功耗包络)</div>
+            </div>
+            <div class="bg-ink-0 p-3 text-xs">
+              <span class="caps">功耗</span>
+              <div class="font-mono tabular text-bone text-sm mt-1">125 W PBP / 250 W MTP 加速</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     SECTION 2 — GPU + AI
+     ============================================================ -->
+<section id="gpu" class="border-t border-edge-2" x-data="gpuModule()">
+  <div class="max-w-[1400px] mx-auto px-6">
+    <div class="grid lg:grid-cols-12 gap-12 mb-16">
+      <div class="lg:col-span-3">
+        <span class="section-index">02 · GPU + AI</span>
+        <h2 class="font-display text-4xl text-bone mt-4 leading-tight">NVDA 的<br>路线图 · 护城河</h2>
+      </div>
+      <div class="lg:col-span-7 lg:col-start-5 self-end">
+        <p class="text-bone/80 text-lg leading-relaxed font-display italic">
+          全行业最具决定性意义的一张路线图。每一代训练吞吐大约翻倍,
+          功耗也几乎翻倍。投资上的问题不是<em>AI 加速器卖不卖得动</em>,
+          而是当 CoWoS 与 HBM 供给最终追上需求时,谁还活着。
+        </p>
+      </div>
+    </div>
+
+    <!-- NVDA Roadmap -->
+    <div class="section-rule"><span class="section-rule-text">↳ 2.1 · NVDA 加速器路线图 · 2023 → 2028</span></div>
+
+    <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-2">
+      <template x-for="(g, i) in nvdaRoadmap" :key="i">
+        <button class="card card-hover p-4 text-left tick-corner flex flex-col"
+                @click="activeGpu = (activeGpu === i ? -1 : i)"
+                :style="i === activeGpu ? 'border-color: var(--silicon); box-shadow: 0 0 0 1px rgba(74,158,255,0.2);' : ''">
+          <div class="caps text-[9px] mb-2" x-text="g.launch"></div>
+          <div class="font-display text-lg text-bone leading-tight" x-text="g.name"></div>
+          <div class="caps mt-1 text-[9px]" x-text="g.process"></div>
+          <div class="my-3 h-px bg-edge-2"></div>
+          <div class="space-y-1.5 text-[11px] font-mono">
+            <div class="flex justify-between"><span class="text-ash">HBM</span><span class="text-bone text-right text-[10px]" x-text="g.hbm"></span></div>
+            <div class="flex justify-between"><span class="text-ash">FP4</span><span class="text-bone text-right" x-text="g.fp4 || '—'"></span></div>
+            <div class="flex justify-between"><span class="text-ash">TDP</span><span class="text-bone text-right" x-text="g.tdp || '—'"></span></div>
+          </div>
+          <div class="mt-auto pt-3 flex items-center justify-between gap-1">
+            <span class="phase-chip" :class="g.phaseCls" x-text="g.phase"></span>
+            <span class="conf" :class="'conf-' + g.confidence" x-text="g.confidence === 'primary' ? '一手' : g.confidence === 'secondary' ? '二手' : g.confidence === 'estimate' ? '估算' : '存疑'"></span>
+          </div>
+        </button>
+      </template>
+    </div>
+
+    <!-- Active card detail -->
+    <div class="mt-4 card p-7 tick-corner relative" x-show="activeGpu >= 0" x-transition>
+      <div class="watermark">SEMI·RS · 2026.05.21</div>
+      <template x-if="activeGpu >= 0">
+        <div class="grid md:grid-cols-12 gap-8">
+          <div class="md:col-span-5">
+            <div class="caps mb-2">详情</div>
+            <h3 class="font-display text-3xl text-bone leading-tight" x-text="nvdaRoadmap[activeGpu].name"></h3>
+            <div class="caps mt-1" x-text="nvdaRoadmap[activeGpu].process + ' · ' + nvdaRoadmap[activeGpu].launch"></div>
+            <p class="text-bone/85 text-[14px] leading-relaxed mt-4" x-text="nvdaRoadmap[activeGpu].note"></p>
+            <div class="mt-5 caps">状态</div>
+            <p class="text-bone text-base font-display italic mt-1" x-text="nvdaRoadmap[activeGpu].status"></p>
+            <div class="mt-4 flex items-center gap-2">
+              <span class="conf" :class="'conf-' + nvdaRoadmap[activeGpu].confidence">
+                <span x-text="nvdaRoadmap[activeGpu].confidence === 'primary' ? '一手' : nvdaRoadmap[activeGpu].confidence === 'secondary' ? '二手' : nvdaRoadmap[activeGpu].confidence === 'estimate' ? '估算' : '存疑'"></span>
+                <span class="tooltip" x-text="nvdaRoadmap[activeGpu].source"></span>
+              </span>
+            </div>
+          </div>
+          <div class="md:col-span-7">
+            <div class="caps mb-3">规格快照</div>
+            <div class="grid grid-cols-2 gap-px bg-edge-2 border border-edge-2">
+              <template x-for="s in nvdaRoadmap[activeGpu].specs" :key="s.k">
+                <div class="bg-ink-0 p-4">
+                  <div class="caps" x-text="s.k"></div>
+                  <div class="font-mono tabular text-bone text-lg mt-1" x-text="s.v"></div>
+                  <div class="text-[10px] text-ash mt-0.5" x-text="s.n || ''"></div>
+                </div>
+              </template>
+            </div>
+          </div>
+        </div>
+      </template>
+    </div>
+
+    <!-- Radar: GPU vs TPU vs ASIC -->
+    <div class="section-rule mt-24"><span class="section-rule-text">↳ 2.2 · GPU · TPU · 定制 ASIC — 六维对比</span></div>
+
+    <div class="grid lg:grid-cols-12 gap-8 items-stretch">
+      <div class="lg:col-span-7 card p-6 tick-corner relative">
+        <div class="watermark">SEMI·RS · 2026.05.21</div>
+        <div id="radarChart" class="w-full" style="height: 460px;"></div>
+        <div class="flex flex-wrap items-center justify-center gap-4 mt-3 font-mono text-[10px]">
+          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm" style="background:#4A9EFF;"></span>NVDA H200/B200</span>
+          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm" style="background:#FF6B35;"></span>Google TPU v6e</span>
+          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm" style="background:#5fd1a0;"></span>AWS Trainium 2</span>
+          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm" style="background:#f0b94e;"></span>Meta MTIA v2</span>
+        </div>
+      </div>
+      <div class="lg:col-span-5">
+        <div class="caps mb-2">六个维度的回答</div>
+        <div class="space-y-px bg-edge-2 border border-edge-2">
+          <div class="bg-ink-0 p-4">
+            <div class="font-display text-lg text-bone">通用性</div>
+            <p class="text-ash text-xs mt-1">CUDA 加所有主流框架,第一天就能用。ASIC 只能等自家编译器团队下季度的版本。</p>
+          </div>
+          <div class="bg-ink-0 p-4">
+            <div class="font-display text-lg text-bone">训练 vs 推理</div>
+            <p class="text-ash text-xs mt-1">GPU 在训练上仍处于领先。定制 ASIC(TPU、Trainium)以更低的每 token 成本拉近推理差距,但前提是自家有稳定的内部负载。</p>
+          </div>
+          <div class="bg-ink-0 p-4">
+            <div class="font-display text-lg text-bone">每 FLOP 能耗</div>
+            <p class="text-ash text-xs mt-1">在 Google 自家的基准里 TPU v6e 每瓦性能领先。NVDA 凭借 Blackwell Ultra 把差距拉回来。</p>
+          </div>
+          <div class="bg-ink-0 p-4">
+            <div class="font-display text-lg text-bone">软件生态</div>
+            <p class="text-ash text-xs mt-1">CUDA 已积累了 18 年。所有其他入局者都得透过一层抽象(PyTorch/XLA)运行,要付出延迟税。</p>
+          </div>
+          <div class="bg-ink-0 p-4">
+            <div class="font-display text-lg text-bone">每单位 FLOP 的成本</div>
+            <p class="text-ash text-xs mt-1">自用 ASIC 在内部成本上占优;在切换成本真实存在的公开市场,NVDA 仍是赢家。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Moat onion -->
+    <div class="section-rule mt-24"><span class="section-rule-text">↳ 2.3 · 为什么"替换 NVDA"很难 · 护城河洋葱</span></div>
+
+    <div class="card p-8 tick-corner relative">
+      <div class="watermark">SEMI·RS · 2026.05.21</div>
+      <div class="grid lg:grid-cols-12 gap-10 items-start">
+        <div class="lg:col-span-5">
+          <div class="caps mb-2">由外向内逐层点击</div>
+          <h3 class="font-display text-3xl text-bone leading-tight">硬件只是最外的一层。</h3>
+          <p class="text-bone/85 text-sm mt-4 leading-relaxed">
+            大多数"NVDA 杀手"叙事都止步于硅片本身。更深的几层——
+            软件、网络、系统集成,以及客户的切换成本——
+            才是护城河真正所在。每一层都是一项独立的、跨越数年的工程项目。
+          </p>
+          <div class="mt-6 caps">已选中的环</div>
+          <h4 class="font-display text-2xl text-ember mt-1" x-text="moatLayers[activeMoat].name"></h4>
+          <p class="text-bone/85 text-[14px] leading-relaxed mt-2" x-text="moatLayers[activeMoat].body"></p>
+          <p class="text-ash text-[12px] mt-3"><span class="caps">反例 · </span><span x-text="moatLayers[activeMoat].counter"></span></p>
+        </div>
+        <div class="lg:col-span-7 flex justify-center">
+          <svg viewBox="0 0 420 420" class="w-full max-w-[460px]">
+            <template x-for="(m, i) in moatLayers" :key="i">
+              <g class="pipe-node" @click="activeMoat = i">
+                <circle :cx="210" :cy="210" :r="200 - i*36"
+                        :fill="i === activeMoat ? 'rgba(74,158,255,0.12)' : 'rgba(74,158,255,' + (0.04 + i*0.01) + ')'"
+                        :stroke="i === activeMoat ? '#FF6B35' : '#4A9EFF'"
+                        :stroke-width="i === activeMoat ? '2' : '0.8'"
+                        style="transition: all 0.3s;"/>
+                <text :x="210" :y="210 - 200 + i*36 + 22" text-anchor="middle" font-family="JetBrains Mono" font-size="11" :fill="i === activeMoat ? '#FF6B35' : '#74b8ff'" letter-spacing="2" x-text="m.label"></text>
+              </g>
+            </template>
+            <text x="210" y="214" text-anchor="middle" font-family="Fraunces" font-size="18" fill="#E8E4D9" font-style="italic">NVDA</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     SECTION 3 — MEMORY · HBM + DRAM CYCLE
+     ============================================================ -->
+<section id="memory" class="border-t border-edge-2" x-data="memoryModule()">
+  <div class="max-w-[1400px] mx-auto px-6">
+    <div class="grid lg:grid-cols-12 gap-12 mb-16">
+      <div class="lg:col-span-3">
+        <span class="section-index">03 · MEMORY</span>
+        <h2 class="font-display text-4xl text-bone mt-4 leading-tight">堆得越高 ·<br>越贵 · 越紧缺</h2>
+      </div>
+      <div class="lg:col-span-7 lg:col-start-5 self-end">
+        <p class="text-bone/80 text-lg leading-relaxed font-display italic">
+          HBM 是 2024 年 Capex 里没人定价进去的瓶颈。
+          一颗 B200 GPU 需要 <span class="text-bone">八叠 HBM3E</span>;
+          下一代 Rubin VR200 将需要 <span class="text-bone">十二叠 HBM4</span>。
+          每一叠本质上是一栋 24 层裸片 3D 楼,
+          被铜柱贯穿打通。点击下方裸片,看看你买 GPU 时到底在买什么。
+        </p>
+      </div>
+    </div>
+
+    <!-- HBM stack interactive -->
+    <div class="section-rule"><span class="section-rule-text">↳ 3.1 · 一叠 HBM · 点击任一裸片</span></div>
+
+    <div class="grid lg:grid-cols-12 gap-8" x-data="hbmStack()">
+      <div class="lg:col-span-5 card p-6 tick-corner flex flex-col items-center" style="min-height: 560px;">
+        <div class="flex items-center gap-2 mb-5">
+          <button class="choice-btn text-[10px]" :class="gen==='hbm3' && 'selected'" @click="gen='hbm3'">HBM3 · 8-Hi</button>
+          <button class="choice-btn text-[10px]" :class="gen==='hbm3e' && 'selected'" @click="gen='hbm3e'">HBM3E · 12-Hi</button>
+          <button class="choice-btn text-[10px]" :class="gen==='hbm4' && 'selected'" @click="gen='hbm4'">HBM4 · 16-Hi</button>
+        </div>
+        <svg :viewBox="`0 0 320 ${100 + stackInfo[gen].layers * 26}`" class="w-full max-w-[280px]" style="overflow: visible;">
+          <!-- TSV lines (vertical copper) -->
+          <line x1="60" y1="20" x2="60" :y2="40 + stackInfo[gen].layers * 26" stroke="#FF6B35" stroke-width="0.5" stroke-dasharray="2,2" opacity="0.6"/>
+          <line x1="160" y1="20" x2="160" :y2="40 + stackInfo[gen].layers * 26" stroke="#FF6B35" stroke-width="0.5" stroke-dasharray="2,2" opacity="0.6"/>
+          <line x1="260" y1="20" x2="260" :y2="40 + stackInfo[gen].layers * 26" stroke="#FF6B35" stroke-width="0.5" stroke-dasharray="2,2" opacity="0.6"/>
+
+          <!-- DRAM dies stacked top to bottom -->
+          <template x-for="(d, i) in stackInfo[gen].layers" :key="i">
+            <g class="hbm-die" :class="active === i && 'active'" @click="active = i">
+              <rect :x="40" :y="20 + i * 26" width="240" height="20"
+                    :fill="active === i ? '#4A9EFF' : 'url(#dramGrad)'"
+                    :stroke="active === i ? '#74b8ff' : '#1a2238'"
+                    stroke-width="0.8" rx="1"/>
+              <text :x="50" :y="34 + i * 26" font-family="JetBrains Mono" font-size="9" fill="#E8E4D9" letter-spacing="1.5" x-text="`DRAM #${stackInfo[gen].layers - i}`"></text>
+              <text :x="270" :y="34 + i * 26" text-anchor="end" font-family="JetBrains Mono" font-size="8" fill="#8a8d96" x-text="(stackInfo[gen].layers - i) === 1 ? 'base' : ''"></text>
+            </g>
+          </template>
+          <!-- Logic die at the bottom -->
+          <rect :x="40" :y="30 + stackInfo[gen].layers * 26" width="240" height="24" fill="#222b44" stroke="#4A9EFF" stroke-width="1" rx="1"/>
+          <text :x="160" :y="44 + stackInfo[gen].layers * 26" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#74b8ff" letter-spacing="2">LOGIC · 基底裸片</text>
+          <!-- Interposer -->
+          <rect :x="20" :y="60 + stackInfo[gen].layers * 26" width="280" height="6" fill="#FF6B35" opacity="0.4" rx="1"/>
+          <text :x="160" :y="78 + stackInfo[gen].layers * 26" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="#8a8d96" letter-spacing="2">硅 INTERPOSER</text>
+          <defs>
+            <linearGradient id="dramGrad" x1="0" x2="1" y1="0" y2="0">
+              <stop offset="0" stop-color="#1a2238"/>
+              <stop offset="0.5" stop-color="#222b44"/>
+              <stop offset="1" stop-color="#1a2238"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+
+      <div class="lg:col-span-7 flex flex-col gap-5">
+        <!-- Selected layer detail -->
+        <div class="card p-6 tick-corner">
+          <div class="caps mb-2">已选中的层</div>
+          <h3 class="font-display text-2xl text-bone leading-tight" x-text="layerName(active)"></h3>
+          <p class="text-bone/85 text-[14px] leading-relaxed mt-3" x-text="layerInfo(active)"></p>
+        </div>
+
+        <!-- Real-time stack stats -->
+        <div class="grid grid-cols-3 gap-px bg-edge-2 border border-edge-2">
+          <div class="bg-ink-0 p-5">
+            <div class="caps">容量</div>
+            <div class="font-mono tabular text-bone text-2xl mt-1" x-text="stackInfo[gen].capacity"></div>
+          </div>
+          <div class="bg-ink-0 p-5">
+            <div class="caps">带宽</div>
+            <div class="font-mono tabular text-bone text-2xl mt-1" x-text="stackInfo[gen].bw"></div>
+          </div>
+          <div class="bg-ink-0 p-5">
+            <div class="caps">单叠 ASP
+              <span class="conf conf-estimate ml-1">🟡 估算
+                <span class="tooltip">siliconanalysts.com · 大致 ASP;HBM4 数据为估计值。</span>
+              </span>
+            </div>
+            <div class="font-mono tabular text-ember text-2xl mt-1" x-text="stackInfo[gen].asp"></div>
+          </div>
+        </div>
+
+        <!-- Why expensive -->
+        <div class="card p-6 tick-corner">
+          <div class="caps mb-2">为什么 HBM 价格约为 DDR5 的 5 倍</div>
+          <ul class="text-bone/85 text-[13px] leading-relaxed list-none space-y-2">
+            <li class="flex gap-3"><span class="text-silicon font-mono">01 ·</span> <span>TSV(硅通孔)把铜柱直接打穿每一颗裸片——良率在所有 DRAM 产品线里最低。</span></li>
+            <li class="flex gap-3"><span class="text-silicon font-mono">02 ·</span> <span>垂直堆叠采用热压键合(TCB),吞吐有限;HBM3E 的 12-Hi 成熟工艺目前只有 SK Hynix 跑通。</span></li>
+            <li class="flex gap-3"><span class="text-silicon font-mono">03 ·</span> <span>每一叠都必须通过 NVIDIA 11+ Gb/s 的质量验证。Samsung 在 2024-25 期间的 12 个月再验证周期,让它失去了 HBM3E 的大部分窗口。</span></li>
+            <li class="flex gap-3"><span class="text-silicon font-mono">04 ·</span> <span>HBM 占用的产能本可生产通用 DDR5——这部分机会成本,正是 4-5 倍 ASP 溢价的来源。</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- HBM share -->
+    <div class="section-rule mt-24"><span class="section-rule-text">↳ 3.2 · 三家份额 · 2026 Q1 · 来源彼此不一致</span></div>
+
+    <div class="card p-7 tick-corner relative">
+      <div class="watermark">SEMI·RS · 2026.05.21</div>
+      <div class="flex flex-wrap items-end justify-between mb-6 gap-4">
+        <div>
+          <h3 class="font-display text-2xl text-bone">SK Hynix 领跑 · Samsung 回归 · Micron 静悄悄地拿走份额</h3>
+          <p class="text-ash text-sm mt-1 max-w-2xl">
+            下方条形图展示的是 <span class="text-bone">三份二手来源的份额区间</span>
+            (Counterpoint Q3-25、Astute Q1-26、TrendForce 跨季度数据)。差异来自
+            "仅 HBM3E"与"全部 HBM"、收入份额与出货份额,以及 Samsung 近期通过 NVDA HBM4 的认证。
+            <span class="text-ember">我们呈现区间而非单点——因为数据本身就是区间。</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="space-y-5">
+        <template x-for="v in hbmVendors" :key="v.name">
+          <div>
+            <div class="flex items-baseline justify-between mb-1">
+              <div class="flex items-center gap-3">
+                <span class="font-display text-xl text-bone" x-text="v.name"></span>
+                <span class="caps" x-text="v.label"></span>
+                <span x-show="v.tomHolding" class="caps text-ember"><span class="holding-dot"></span>Tom · 持仓</span>
+              </div>
+              <div class="font-mono tabular text-sm">
+                <span class="text-bone" x-text="v.range[0] + '%'"></span>
+                <span class="text-ash mx-2">→</span>
+                <span class="text-bone" x-text="v.range[1] + '%'"></span>
+              </div>
+            </div>
+            <div class="relative h-3 bg-ink-1 border border-edge-2 rounded-sm overflow-hidden">
+              <span class="absolute top-0 bottom-0" :style="`left: ${v.range[0]}%; width: ${v.range[1] - v.range[0]}%; background: linear-gradient(90deg, ${v.color}80, ${v.color});`"></span>
+              <span class="absolute top-0 bottom-0 w-px bg-bone" :style="`left: ${v.point}%;`"></span>
+            </div>
+            <div class="flex justify-between items-center mt-1">
+              <p class="text-ash text-xs" x-text="v.note"></p>
+              <span class="conf conf-secondary" x-text="'⚠ ' + (v.confidence === 'primary' ? '一手' : v.confidence === 'secondary' ? '二手' : v.confidence === 'estimate' ? '估算' : '存疑')">
+                <span class="tooltip" x-text="v.sourceNote"></span>
+              </span>
+            </div>
+          </div>
+        </template>
+      </div>
+
+      <div class="mt-6 grid md:grid-cols-2 gap-px bg-edge-2 border border-edge-2">
+        <div class="bg-ink-0 p-4">
+          <div class="caps mb-1.5">为什么是区间而非单点</div>
+          <p class="text-bone/85 text-xs leading-relaxed">
+            Counterpoint 在 2025 Q3 给出的份额是 53 / 35 / 11(SK / Sam / Mu)。Astute
+            的 2026 Q1 读数则是 62 / 17 / Micron 超过 Samsung。两份报告都真实存在,
+            它们测的不是同一件事。
+          </p>
+        </div>
+        <div class="bg-ink-0 p-4">
+          <div class="caps mb-1.5">HBM4 竞赛</div>
+          <p class="text-bone/85 text-xs leading-relaxed">
+            SK Hynix 拿下 NVDA Rubin HBM4 约 70% 的产能。Samsung 已在 2026 年 3 月通过认证,
+            目标年底份额 >30%。Micron 拿到了 Vera Rubin 的设计入围,但份额较小。
+            16-Hi 量产从 2026 年底开始爬坡。
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- DRAM cycle -->
+    <div class="section-rule mt-24"><span class="section-rule-text">↳ 3.3 · DRAM 周期 · 2018 → 2026 → ?</span></div>
+
+    <div class="card p-7 tick-corner relative">
+      <div class="watermark">SEMI·RS · 2026.05.21</div>
+      <div class="flex flex-wrap items-end justify-between mb-4 gap-4">
+        <div>
+          <h3 class="font-display text-2xl text-bone">DRAM 合约价 · 现货与合约价正在背离</h3>
+          <p class="text-ash text-sm mt-1 max-w-2xl">
+            我们正处在合约价的陡峭上行周期(据 TrendForce,2026 Q1 环比 +55–60%),
+            但现货却在温和下行。两者都是信号——AI 需求在 2026 年吃掉 20% 的 DRAM 晶圆产能,
+            通用 DDR5 因此短缺。
+          </p>
+        </div>
+        <span class="phase-chip phase-A">Phase A · 上行 · 紧供给</span>
+      </div>
+      <div id="dramCycle" style="height: 320px;"></div>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-px mt-6 bg-edge-2 border border-edge-2">
+        <div class="bg-ink-0 p-4">
+          <div class="caps">Q1'26 合约价环比</div>
+          <div class="font-mono tabular text-bone text-2xl mt-1">+55–60%</div>
+        </div>
+        <div class="bg-ink-0 p-4">
+          <div class="caps">Q2'26 DRAM 指引</div>
+          <div class="font-mono tabular text-bone text-2xl mt-1">+58–63%</div>
+        </div>
+        <div class="bg-ink-0 p-4">
+          <div class="caps">Q2'26 NAND 指引</div>
+          <div class="font-mono tabular text-ember text-2xl mt-1">+70–75%</div>
+        </div>
+        <div class="bg-ink-0 p-4">
+          <div class="caps">2026 AI 占 DRAM 比重</div>
+          <div class="font-mono tabular text-bone text-2xl mt-1">~20%</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     SECTION 4 — FOUNDRY + PROCESS
+     ============================================================ -->
+<section id="foundry" class="border-t border-edge-2" x-data="foundryModule()">
+  <div class="max-w-[1400px] mx-auto px-6">
+    <div class="grid lg:grid-cols-12 gap-12 mb-16">
+      <div class="lg:col-span-3">
+        <span class="section-index">04 · FOUNDRY</span>
+        <h2 class="font-display text-4xl text-bone mt-4 leading-tight">在硅上 ·<br>画 12 个原子宽的线</h2>
+      </div>
+      <div class="lg:col-span-7 lg:col-start-5 self-end">
+        <p class="text-bone/80 text-lg leading-relaxed font-display italic">
+          竞争来到了 2nm 级。TSMC 已于 2025 Q4 进入量产,初始良率约 70%。
+          Intel 18A 在 2026 年 1 月上线,是目前唯一同时具备 GAA 与背面供电(BSPDN)
+          的工艺。Samsung 在为保住存在感而苦战。下方:像素尺度下,2nm 究竟意味着什么。
+        </p>
+      </div>
+    </div>
+
+    <!-- Node pixel comparison -->
+    <div class="section-rule"><span class="section-rule-text">↳ 4.1 · 节点名称的 1:1 像素对照</span></div>
+
+    <div class="card p-8 tick-corner relative">
+      <div class="watermark">SEMI·RS · 2026.05.21</div>
+      <div class="flex flex-wrap items-end justify-between mb-6 gap-4">
+        <div>
+          <h3 class="font-display text-2xl text-bone">拖动滑块 · 看着栅极一点点缩小</h3>
+          <p class="text-ash text-sm mt-1 max-w-2xl">
+            每个方块代表实际栅极的相对长度,以 28nm = 100 像素归一化。到了 2nm,
+            栅极已经触及原子计数的极限(硅晶格 0.543nm;约 12 个原子宽)。
+            再往后,几何尺寸只是小幅缩小——真正的增益来自 CFET 堆叠。
+          </p>
+        </div>
+        <div class="flex flex-col gap-1 items-end" x-data="{ idx: 4 }">
+          <input type="range" min="0" :max="nodes.length - 1" x-model="idx" class="w-64 accent-silicon">
+          <div class="font-mono text-[11px] text-bone" x-text="`${nodes[idx].name} · 栅极 ≈ ${nodes[idx].gate}nm`"></div>
+        </div>
+      </div>
+
+      <div class="flex items-end justify-around gap-3 mt-6 overflow-x-auto pb-2" style="min-height: 220px;">
+        <template x-for="n in nodes" :key="n.name">
+          <div class="node-block flex-shrink-0 text-center">
+            <div class="node-pixel mb-2" :style="`width: ${n.px}px; height: ${n.px * 1.6}px;`"></div>
+            <div class="caps text-[10px]" x-text="n.name"></div>
+            <div class="text-[10px] text-ash mt-0.5" x-text="n.year"></div>
+          </div>
+        </template>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-px mt-8 bg-edge-2 border border-edge-2">
+        <div class="bg-ink-0 p-5">
+          <div class="caps mb-1.5">28nm → 5nm</div>
+          <div class="font-display text-xl text-bone">线性缩小 5.6×</div>
+          <p class="text-ash text-xs mt-1">标准代际节奏——十年走过五个工艺节点。</p>
+        </div>
+        <div class="bg-ink-0 p-5">
+          <div class="caps mb-1.5">5nm → 2nm</div>
+          <div class="font-display text-xl text-bone">缩小 2.5× · 转向 GAA</div>
+          <p class="text-ash text-xs mt-1">代工业第一次从 FinFET 切换到 GAA 环绕栅——TSMC N2 已于 2025 Q4 量产。</p>
+        </div>
+        <div class="bg-ink-0 p-5">
+          <div class="caps mb-1.5">2nm → 1.4nm(A14)</div>
+          <div class="font-display text-xl text-ember">CFET 堆叠即将到来</div>
+          <p class="text-ash text-xs mt-1">几何缩小已放缓,增益主要来自把 PFET 叠在 NFET 上。目标节点约 2027–28 年。</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- EUV light path animation -->
+    <div class="section-rule mt-24"><span class="section-rule-text">↳ 4.2 · EUV 光路 · 13.5nm 的彩虹</span></div>
+
+    <div class="card p-7 tick-corner relative" x-data="{ step: 0 }" x-init="setInterval(() => step = (step + 1) % 5, 2200)">
+      <div class="watermark">SEMI·RS · 2026.05.21</div>
+      <div class="grid lg:grid-cols-12 gap-8">
+        <div class="lg:col-span-7">
+          <svg viewBox="0 0 600 280" class="w-full">
+            <defs>
+              <filter id="glow"><feGaussianBlur stdDeviation="3"/></filter>
+            </defs>
+            <!-- CO2 laser -->
+            <rect x="20" y="50" width="50" height="50" fill="#FF6B35" opacity="0.85" rx="2"/>
+            <text x="45" y="120" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#FF6B35" letter-spacing="1">CO₂ LASER</text>
+            <!-- Tin droplet -->
+            <circle cx="170" cy="75" r="6" fill="#E8E4D9" :opacity="step >= 1 ? 1 : 0.3"/>
+            <text x="170" y="115" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#8a8d96">锡 SN 液滴</text>
+            <!-- Plasma -->
+            <circle cx="170" cy="75" r="14" fill="#FFD27B" :opacity="step >= 2 ? 0.9 : 0" filter="url(#glow)"/>
+            <text x="170" y="50" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#f0b94e" :opacity="step >= 2 ? 1 : 0.3">~250,000 °C</text>
+            <!-- EUV beam path -->
+            <line x1="70" y1="75" x2="160" y2="75" stroke="#FF6B35" stroke-width="2" :opacity="step >= 1 ? 1 : 0.3"/>
+            <line x1="180" y1="75" x2="280" y2="75" stroke="#74b8ff" stroke-width="1.8" :opacity="step >= 2 ? 0.95 : 0"/>
+            <!-- Mirror -->
+            <rect x="280" y="40" width="18" height="80" fill="none" stroke="#4A9EFF" stroke-width="1.5" transform="rotate(15 289 80)"/>
+            <text x="289" y="150" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#8a8d96">8 片 ZEISS 反射镜</text>
+            <line x1="298" y1="80" x2="380" y2="140" stroke="#74b8ff" stroke-width="1.8" :opacity="step >= 3 ? 0.95 : 0"/>
+            <!-- Reticle -->
+            <rect x="380" y="125" width="60" height="8" fill="#4A9EFF" opacity="0.8"/>
+            <text x="410" y="115" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#74b8ff">RETICLE 掩膜(反射式)</text>
+            <line x1="440" y1="135" x2="520" y2="200" stroke="#74b8ff" stroke-width="1.8" :opacity="step >= 4 ? 0.95 : 0"/>
+            <!-- Wafer -->
+            <rect x="500" y="200" width="60" height="40" fill="#222b44" stroke="#4A9EFF" stroke-width="1"/>
+            <text x="530" y="260" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#8a8d96">300mm 晶圆</text>
+            <!-- Wafer pattern -->
+            <line x1="510" y1="215" x2="520" y2="215" stroke="#4A9EFF" stroke-width="0.5" :opacity="step >= 4 ? 0.9 : 0"/>
+            <line x1="525" y1="215" x2="535" y2="215" stroke="#4A9EFF" stroke-width="0.5" :opacity="step >= 4 ? 0.9 : 0"/>
+            <line x1="540" y1="215" x2="550" y2="215" stroke="#4A9EFF" stroke-width="0.5" :opacity="step >= 4 ? 0.9 : 0"/>
+
+            <!-- step indicator -->
+            <text x="300" y="20" text-anchor="middle" font-family="Fraunces" font-size="14" fill="#E8E4D9" font-style="italic" x-text="['激光每秒脉冲 50,000 次', '每次脉冲气化一颗锡液滴', '等离子体辐射出 13.5nm EUV 光子', '八片 Zeiss 反射镜引导光束', '掩膜图案投影到晶圆上'][step]"></text>
+          </svg>
+        </div>
+        <div class="lg:col-span-5">
+          <h3 class="font-display text-2xl text-bone">一滴锡如何变成一条 3nm 导线</h3>
+          <p class="text-bone/85 text-sm mt-3 leading-relaxed">
+            ASML 的 EUV 光刻机用一台 30kW 的 CO₂ 激光器,每秒发射 50,000 次脉冲,
+            轰击一颗熔融态的锡液滴。每一次轰击会形成一颗等离子体火球,
+            辐射出 <span class="text-bone">13.5 纳米的 EUV 光子</span>。
+            这些光子穿过八片人类制造过的最精密表面——
+            八片 Zeiss 超精密反射镜——把芯片图案成像到晶圆上。
+          </p>
+          <div class="mt-5 grid grid-cols-2 gap-px bg-edge-2 border border-edge-2">
+            <div class="bg-ink-0 p-4">
+              <div class="caps">单台售价 · High-NA</div>
+              <div class="font-mono tabular text-bone text-2xl mt-1">~ $380 M</div>
+              <div class="text-[10px] text-ash mt-1">每台 EXE:5200 需 90 个集装箱运输</div>
+            </div>
+            <div class="bg-ink-0 p-4">
+              <div class="caps">反射镜精度</div>
+              <div class="font-mono tabular text-bone text-2xl mt-1">0.1 nm</div>
+              <div class="text-[10px] text-ash mt-1">若放大到德国国土尺寸,最高峰仅有 1 毫米</div>
+            </div>
+            <div class="bg-ink-0 p-4 col-span-2">
+              <div class="caps">2026 年中前已交付的 High-NA</div>
+              <div class="font-mono tabular text-bone text-base mt-1">Intel · Samsung · SK Hynix · imec — TSMC 为 0</div>
+              <div class="text-[10px] text-ash mt-1">TSMC 在 N2 / A14 节点仍坚持低 NA + 双重曝光</div>
+            </div>
+          </div>
+          <div class="mt-3 flex items-center gap-2">
+            <span class="conf conf-secondary">⚠ 二手来源
+              <span class="tooltip">TrendForce 2026-03 · trendforce.com/news/2026/03/19/news-imec-secures-asmls-most-advanced-exe5200</span>
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Foundry comparison -->
+    <div class="section-rule mt-24"><span class="section-rule-text">↳ 4.3 · 2nm 级 · TSMC · Samsung · Intel</span></div>
+
+    <div class="card p-0 tick-corner overflow-hidden">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="border-b border-edge-2">
+            <th class="text-left p-4 caps">代工厂 · 节点</th>
+            <th class="text-left p-4 caps">量产时间</th>
+            <th class="text-left p-4 caps">良率</th>
+            <th class="text-left p-4 caps">2026 产能(wpm)</th>
+            <th class="text-left p-4 caps">主要客户</th>
+            <th class="text-left p-4 caps">置信</th>
+          </tr>
+        </thead>
+        <tbody class="text-[13px]">
+          <tr class="border-b border-edge-1 hover:bg-ink-1 transition">
+            <td class="p-4">
+              <div class="font-display text-bone text-lg">TSMC N2</div>
+              <div class="text-ash text-xs">首个 GAA · 同功耗下性能 +15%</div>
+            </td>
+            <td class="p-4 font-mono">Q4 2025</td>
+            <td class="p-4 font-mono text-ok">~70%</td>
+            <td class="p-4 font-mono">~100,000</td>
+            <td class="p-4 text-bone/85">Apple · NVDA · AMD · Qualcomm · MediaTek</td>
+            <td class="p-4"><span class="conf conf-secondary">⚠</span></td>
+          </tr>
+          <tr class="border-b border-edge-1 hover:bg-ink-1 transition">
+            <td class="p-4">
+              <div class="font-display text-bone text-lg">Samsung SF2</div>
+              <div class="text-ash text-xs">2025 Q4 引入 EUV 双重曝光后良率提升</div>
+            </td>
+            <td class="p-4 font-mono">Q4 2025</td>
+            <td class="p-4 font-mono text-warn">40–60%</td>
+            <td class="p-4 font-mono">—</td>
+            <td class="p-4 text-bone/85">Samsung LSI(Exynos)· 极少外部客户</td>
+            <td class="p-4"><span class="conf conf-secondary">⚠</span></td>
+          </tr>
+          <tr class="hover:bg-ink-1 transition">
+            <td class="p-4">
+              <div class="font-display text-bone text-lg">Intel 18A</div>
+              <div class="text-ash text-xs">唯一同时具备 GAA + PowerVia 背面供电的工艺</div>
+            </td>
+            <td class="p-4 font-mono">2026 年 1 月</td>
+            <td class="p-4 font-mono text-ok">~60%</td>
+            <td class="p-4 font-mono">—</td>
+            <td class="p-4 text-bone/85">Intel · MSFT Maia · AWS · 美国政府</td>
+            <td class="p-4"><span class="conf conf-secondary">⚠</span></td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="px-4 py-3 border-t border-edge-2 text-xs text-ash">
+        TSMC N2 良率仅由单一英文来源(techspot 转自 heqingele)给出——标注 ⚠,等待财报口径确认。Samsung 的区间分别对应 EUV 双重曝光前 40% 与之后 50–60%。
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     SECTION 5 — EQUIPMENT
+     ============================================================ -->
+<section id="equipment" class="border-t border-edge-2" x-data="equipModule()">
+  <div class="max-w-[1400px] mx-auto px-6">
+    <div class="grid lg:grid-cols-12 gap-12 mb-16">
+      <div class="lg:col-span-3">
+        <span class="section-index">05 · EQUIPMENT</span>
+        <h2 class="font-display text-4xl text-bone mt-4 leading-tight">五家公司 ·<br>分掉整条产线</h2>
+      </div>
+      <div class="lg:col-span-7 lg:col-start-5 self-end">
+        <p class="text-bone/80 text-lg leading-relaxed font-display italic">
+          一座现代化晶圆厂大约需要 1,000 台设备。其中最值钱的部分集中在五家厂商手里:
+          <span class="text-bone">ASML</span>(光刻垄断)、<span class="text-bone">AMAT</span>
+          (品类最齐全)、<span class="text-bone">LRCX</span>(刻蚀 + 薄膜沉积)、
+          <span class="text-bone">KLAC</span>(检测量测)、以及 <span class="text-bone">TEL</span>
+          (涂胶显影 + 等离子刻蚀)。点击一道工序,看看是谁在供货。
+        </p>
+      </div>
+    </div>
+
+    <div class="section-rule"><span class="section-rule-text">↳ 5.1 · 工序到设备厂商的映射</span></div>
+
+    <div class="card p-7 tick-corner relative">
+      <div class="watermark">SEMI·RS · 2026.05.21</div>
+      <div class="grid lg:grid-cols-12 gap-8">
+        <div class="lg:col-span-7">
+          <!-- Process flow with vendor highlight -->
+          <div class="space-y-1.5">
+            <template x-for="step in processSteps" :key="step.k">
+              <div class="grid grid-cols-12 gap-3 items-center p-3 border border-edge-2 bg-ink-1 hover:bg-ink-2 transition cursor-pointer"
+                   :class="hoveredVendor && step.vendors.includes(hoveredVendor) ? 'border-silicon bg-silicon/[0.04]' : ''"
+                   @mouseenter="hoveredStep = step.k" @mouseleave="hoveredStep = null">
+                <div class="col-span-1 font-mono text-[10px] text-silicon" x-text="step.idx"></div>
+                <div class="col-span-3 font-display text-bone" x-text="step.name"></div>
+                <div class="col-span-2 caps" x-text="step.short"></div>
+                <div class="col-span-6 flex flex-wrap gap-1.5 justify-end">
+                  <template x-for="v in step.vendors" :key="v">
+                    <span class="font-mono text-[10px] px-2 py-0.5 border rounded-sm"
+                          :class="hoveredVendor === v ? 'border-ember text-ember' : 'border-edge-2 text-bone/85'"
+                          x-text="v"></span>
+                  </template>
+                </div>
+              </div>
+            </template>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5">
+          <div class="caps mb-3">悬停厂商 · 高亮其覆盖的工序</div>
+          <div class="grid grid-cols-2 gap-2">
+            <template x-for="v in vendors" :key="v.name">
+              <button class="card p-4 tick-corner text-left transition"
+                      :class="hoveredVendor === v.name ? 'border-silicon bg-silicon/[0.06]' : ''"
+                      @mouseenter="hoveredVendor = v.name" @mouseleave="hoveredVendor = null">
+                <div class="flex items-baseline justify-between">
+                  <div class="font-display text-xl text-bone" x-text="v.name"></div>
+                  <span class="font-mono text-[10px] text-ash" x-text="v.ticker"></span>
+                </div>
+                <div class="caps mt-1" x-text="v.role"></div>
+                <div class="mt-3 flex items-baseline justify-between">
+                  <span class="text-xs text-ash">2026 前瞻 P/E</span>
+                  <span class="font-mono text-bone tabular" x-text="v.pe"></span>
+                </div>
+                <div class="mt-1 text-xs text-ash" x-text="v.note"></div>
+                <div class="mt-3" x-show="v.tomHolding">
+                  <span class="caps text-ember"><span class="holding-dot"></span>Tom · 持仓</span>
+                </div>
+              </button>
+            </template>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-rule mt-24"><span class="section-rule-text">↳ 5.2 · 为什么这件事对周期重要</span></div>
+
+    <div class="grid md:grid-cols-3 gap-px bg-edge-2 border border-edge-2">
+      <div class="bg-ink-0 p-6">
+        <div class="caps mb-2">设备订单领先晶圆厂约 6 个月</div>
+        <p class="text-bone/85 text-sm leading-relaxed">
+          当 TSMC 提高 Capex,ASML / AMAT / LRCX / KLAC 的订单先动。当 TSMC 推迟某个节点,
+          设备厂的取消订单也随之而来。盯紧设备厂的订单簿,就是在财报披露之前
+          提前看到下个季度的晶圆产出。
+        </p>
+      </div>
+      <div class="bg-ink-0 p-6">
+        <div class="caps mb-2">单一厂商风险</div>
+        <p class="text-bone/85 text-sm leading-relaxed">
+          ASML 是全世界唯一卖 EUV 的公司。KLAC 拿走约 50% 的过程控制(量测检测)市场。
+          每一个都是产业链的卡脖子点——每一个卡脖子点,都是股价上的一个估值乘数。
+        </p>
+      </div>
+      <div class="bg-ink-0 p-6">
+        <div class="caps mb-2">中国尾部风险</div>
+        <p class="text-bone/85 text-sm leading-relaxed">
+          全球 WFE 收入中,大约三分之一仍流向中国晶圆厂(成熟节点)。
+          每一轮出口管制都在切掉这条尾巴。SMEE、AMEC、Naura 是本土替代——
+          在成熟节点上有可信度,在 EUV 上没有。
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     SECTION 6 — ADVANCED PACKAGING
+     ============================================================ -->
+<section id="packaging" class="border-t border-edge-2" x-data="packModule()">
+  <div class="max-w-[1400px] mx-auto px-6">
+    <div class="grid lg:grid-cols-12 gap-12 mb-16">
+      <div class="lg:col-span-3">
+        <span class="section-index">06 · PACKAGING</span>
+        <h2 class="font-display text-4xl text-bone mt-4 leading-tight">把芯片 ·<br>拼成大芯片</h2>
+      </div>
+      <div class="lg:col-span-7 lg:col-start-5 self-end">
+        <p class="text-bone/80 text-lg leading-relaxed font-display italic">
+          单 die 缩放已经撞墙。新的增长发生在 <span class="text-bone">先进封装</span>——
+          把多颗小裸片堆叠到一个硅 interposer(中介层)上,把整块三明治当作一颗芯片来用。
+          <span class="text-bone">CoWoS-L</span> 是让 B200 拥有 2080 亿晶体管的关键工艺,
+          也是当下整个 AI 基建里最硬的一个供给瓶颈。
+        </p>
+      </div>
+    </div>
+
+    <!-- CoWoS-L peel -->
+    <div class="section-rule"><span class="section-rule-text">↳ 6.1 · CoWoS-L · 逐层揭开</span></div>
+
+    <div class="card p-7 tick-corner relative">
+      <div class="watermark">SEMI·RS · 2026.05.21</div>
+      <div class="grid lg:grid-cols-12 gap-8">
+        <div class="lg:col-span-6 flex items-center justify-center">
+          <div class="relative" x-data="{ peeled: -1 }" style="width: 100%; max-width: 460px;">
+            <template x-for="(L, i) in cowosLayers" :key="i">
+              <div class="cowos-layer card p-3 tick-corner flex items-center justify-between"
+                   :class="peeled === i && 'peeled'"
+                   :style="`margin-top: ${i === 0 ? 0 : 6}px; background: ${L.color};`"
+                   @mouseenter="peeled = i" @mouseleave="peeled = -1">
+                <div>
+                  <div class="font-display text-bone leading-tight" x-text="L.name"></div>
+                  <div class="caps text-[10px]" x-text="L.sub"></div>
+                </div>
+                <div class="text-right text-[10px] text-ash">
+                  <div x-text="L.vendor"></div>
+                </div>
+              </div>
+            </template>
+          </div>
+        </div>
+        <div class="lg:col-span-6">
+          <h3 class="font-display text-2xl text-bone">一个封装 · 八层各司其职</h3>
+          <p class="text-bone/85 text-sm mt-3 leading-relaxed">
+            在左侧任意一层上悬停可看其滑出。每一层都是独立工艺——
+            TSMC 负责 interposer 与 die attach(这就是"CoWoS"的字面含义:Chip-on-Wafer-on-Substrate),
+            Amkor 与 ASE 完成 BGA 组装,HBM 叠层来自 SK Hynix / Samsung / Micron。
+          </p>
+          <div class="mt-5 caps">2026 三大供给瓶颈</div>
+          <ul class="text-bone/85 text-sm leading-relaxed list-none space-y-2 mt-2">
+            <li class="flex gap-3"><span class="text-ember font-mono">01 ·</span> <span>TSMC interposer 产能。从 Q1 的约 75k wpm 扩到 2026 年底约 127k——但仍被 NVDA 吃满。</span></li>
+            <li class="flex gap-3"><span class="text-ember font-mono">02 ·</span> <span>ABF 载板(味之素积层薄膜)。供给小众(Ibiden / Unimicron / Shinko)。</span></li>
+            <li class="flex gap-3"><span class="text-ember font-mono">03 ·</span> <span>HBM 良率。堆叠内部的减薄 DRAM 裸片失效率高于通用 DRAM。</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- CoWoS allocation -->
+    <div class="section-rule mt-24"><span class="section-rule-text">↳ 6.2 · CoWoS 分给了谁 · 2026 分配</span></div>
+
+    <div class="card p-7 tick-corner relative">
+      <div class="watermark">SEMI·RS · 2026.05.21</div>
+      <div class="grid lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-5 flex justify-center">
+          <div id="cowosDonut" style="height: 380px; width: 100%; max-width: 380px;"></div>
+        </div>
+        <div class="lg:col-span-7">
+          <h3 class="font-display text-2xl text-bone">NVDA 拿走 TSMC 先进封装产线约 60%</h3>
+          <p class="text-ash text-sm mt-1">
+            TSMC 在 2026 年承诺 560 亿美元 Capex,争取年底前把 CoWoS 产能再翻一倍。即便如此,产线仍售罄至 2027 年。
+          </p>
+          <div class="grid grid-cols-2 gap-px mt-5 bg-edge-2 border border-edge-2">
+            <template x-for="c in cowosAlloc" :key="c.customer">
+              <div class="bg-ink-0 p-4">
+                <div class="flex items-baseline justify-between">
+                  <div class="font-display text-lg text-bone" x-text="c.customer"></div>
+                  <div class="font-mono tabular text-2xl" :style="`color: ${c.color};`" x-text="c.share_pct + '%'"></div>
+                </div>
+                <div class="caps mt-1" x-text="c.role"></div>
+              </div>
+            </template>
+          </div>
+          <div class="mt-4 flex items-center gap-3">
+            <span class="conf conf-secondary">⚠ 二手来源
+              <span class="tooltip">Astute Group、iTiger、FinancialContent —— 详见 DATA_SOURCES.md</span>
+            </span>
+            <span class="text-ash text-xs">年度晶圆估算:NVDA 约 850k · Broadcom &gt;240k。</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chiplet drag -->
+    <div class="section-rule mt-24"><span class="section-rule-text">↳ 6.3 · 自己拼一颗 MCM · 拖拽 chiplet</span></div>
+
+    <div class="card p-7 tick-corner relative" x-data="chipletBuilder()" x-init="init()">
+      <div class="watermark">SEMI·RS · 2026.05.21</div>
+      <div class="grid lg:grid-cols-12 gap-8">
+        <div class="lg:col-span-3">
+          <div class="caps mb-2">可用 chiplet</div>
+          <div class="space-y-2">
+            <template x-for="(c, i) in palette" :key="i">
+              <div class="chiplet card p-3 tick-corner select-none"
+                   draggable="true" :data-id="i"
+                   @dragstart="dragId = i"
+                   :style="`background: ${c.color}40; border-color: ${c.color};`">
+                <div class="font-mono text-sm text-bone" x-text="c.label"></div>
+                <div class="text-[10px] text-ash mt-1" x-text="`${c.transistors} · ${c.area} mm²`"></div>
+              </div>
+            </template>
+          </div>
+        </div>
+        <div class="lg:col-span-9">
+          <div class="caps mb-2">把 chiplet 放到 interposer 上</div>
+          <div class="grid grid-cols-4 gap-2" @dragover.prevent>
+            <template x-for="(slot, i) in slots" :key="i">
+              <div class="chiplet-drop p-2 flex items-center justify-center text-center"
+                   @dragover.prevent="overSlot = i; $event.currentTarget.classList.add('over')"
+                   @dragleave="$event.currentTarget.classList.remove('over')"
+                   @drop="dropChiplet(i); $event.currentTarget.classList.remove('over')">
+                <div x-show="!slot" class="caps text-[9px]">slot ·<br><span x-text="'0' + (i+1)"></span></div>
+                <div x-show="slot" class="w-full">
+                  <div class="font-mono text-xs text-bone" x-text="slot && slot.label"></div>
+                  <button @click="slots[i] = null; recalc()" class="text-[10px] text-ash hover:text-risk mt-1">移除</button>
+                </div>
+              </div>
+            </template>
+          </div>
+          <div class="mt-5 caps">你拼出的 SoC,汇总如下</div>
+          <div class="grid grid-cols-3 gap-px mt-1 bg-edge-2 border border-edge-2">
+            <div class="bg-ink-0 p-4">
+              <div class="caps">晶体管总数</div>
+              <div class="font-mono tabular text-bone text-2xl mt-1" x-text="totalTransistors"></div>
+            </div>
+            <div class="bg-ink-0 p-4">
+              <div class="caps">总面积</div>
+              <div class="font-mono tabular text-bone text-2xl mt-1" x-text="totalArea + ' mm²'"></div>
+            </div>
+            <div class="bg-ink-0 p-4">
+              <div class="caps">估算成本</div>
+              <div class="font-mono tabular text-ember text-2xl mt-1" x-text="'$' + totalCost"></div>
+            </div>
+          </div>
+          <div class="mt-4 text-sm text-bone/90" x-show="resemblance">
+            <span class="caps">类似于 · </span><span x-text="resemblance"></span>
+          </div>
+          <p class="text-ash text-xs mt-2">成本估算采用每种裸片类型的粗略 $/mm² 系数——仅供示意,不构成报价。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     SECTION 7 — INVESTMENT VIEW
+     ============================================================ -->
+<section id="investment" class="border-t border-edge-2" x-data="investmentModule()">
+  <div class="max-w-[1400px] mx-auto px-6">
+    <div class="grid lg:grid-cols-12 gap-12 mb-16">
+      <div class="lg:col-span-3">
+        <span class="section-index">07 · INVESTMENT</span>
+        <h2 class="font-display text-4xl text-bone mt-4 leading-tight">谁在赚 ·<br>赚什么 · 谁在缺</h2>
+      </div>
+      <div class="lg:col-span-7 lg:col-start-5 self-end">
+        <p class="text-bone/80 text-lg leading-relaxed font-display italic">
+          F3·E 算力管线。六条轨道,瓶颈每个季度都在轮动。
+          点击任一节点,查看 Tom 的仓位、当前估值,
+          以及该位置目前是买入、持有,还是观望。
+        </p>
+        <p class="text-ash text-sm mt-3">
+          <span class="text-ember">免责声明 · </span>研究记录,不构成投资建议。任何行动前,请逐项对照来源链接独立核实。
+        </p>
+      </div>
+    </div>
+
+    <!-- Pipeline -->
+    <div class="section-rule"><span class="section-rule-text">↳ 7.1 · 算力管线 · 点击任一节点</span></div>
+
+    <div class="card p-7 tick-corner relative">
+      <div class="watermark">SEMI·RS · 2026.05.21</div>
+      <div class="grid lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-8">
+          <svg viewBox="0 0 760 360" class="w-full">
+            <defs>
+              <linearGradient id="flowGrad" x1="0" x2="1" y1="0" y2="0">
+                <stop offset="0" stop-color="#4A9EFF" stop-opacity="0.4"/>
+                <stop offset="1" stop-color="#FF6B35" stop-opacity="0.4"/>
+              </linearGradient>
+            </defs>
+            <!-- Flow paths -->
+            <path d="M 80 80 Q 160 60 220 80 T 380 80" stroke="url(#flowGrad)" stroke-width="2" fill="none" opacity="0.45"/>
+            <path d="M 80 180 Q 160 160 220 180 T 380 180" stroke="url(#flowGrad)" stroke-width="2" fill="none" opacity="0.45"/>
+            <path d="M 80 280 Q 160 260 220 280 T 380 280" stroke="url(#flowGrad)" stroke-width="2" fill="none" opacity="0.45"/>
+            <path d="M 380 80 Q 460 130 540 180" stroke="url(#flowGrad)" stroke-width="2" fill="none" opacity="0.35"/>
+            <path d="M 380 180 L 540 180" stroke="url(#flowGrad)" stroke-width="2" fill="none" opacity="0.35"/>
+            <path d="M 380 280 Q 460 230 540 180" stroke="url(#flowGrad)" stroke-width="2" fill="none" opacity="0.35"/>
+            <path d="M 540 180 Q 620 130 680 100" stroke="url(#flowGrad)" stroke-width="2" fill="none" opacity="0.35"/>
+            <path d="M 540 180 Q 620 230 680 260" stroke="url(#flowGrad)" stroke-width="2" fill="none" opacity="0.35"/>
+
+            <!-- Nodes -->
+            <template x-for="(n, i) in pipelineNodes" :key="i">
+              <g class="pipe-node" @click="activeNode = (activeNode === i ? -1 : i)" :transform="`translate(${n.x}, ${n.y})`">
+                <rect x="-44" y="-22" width="88" height="44"
+                      :fill="activeNode === i ? 'rgba(74,158,255,0.18)' : 'var(--ink-1)'"
+                      :stroke="n.holding ? '#FF6B35' : (activeNode === i ? '#74b8ff' : '#222b44')"
+                      :stroke-width="n.holding ? '1.4' : '0.8'"
+                      rx="2"/>
+                <text y="-4" text-anchor="middle" font-family="Fraunces" font-size="13" fill="#E8E4D9" x-text="n.t"></text>
+                <text y="10" text-anchor="middle" font-family="JetBrains Mono" font-size="9" :fill="n.holding ? '#FF6B35' : '#8a8d96'" letter-spacing="1.5" x-text="n.tk"></text>
+              </g>
+            </template>
+
+            <!-- Lane labels -->
+            <text x="20" y="84" font-family="JetBrains Mono" font-size="9" fill="#8a8d96" letter-spacing="1.5">需求</text>
+            <text x="20" y="184" font-family="JetBrains Mono" font-size="9" fill="#8a8d96" letter-spacing="1.5">算力</text>
+            <text x="20" y="284" font-family="JetBrains Mono" font-size="9" fill="#8a8d96" letter-spacing="1.5">电力</text>
+
+            <!-- Bottleneck arrow -->
+            <g x-show="true">
+              <text x="540" y="40" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#FF6B35" letter-spacing="2">瓶颈</text>
+              <text x="540" y="55" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="#FF6B35" letter-spacing="1.5">CoWoS · HBM</text>
+            </g>
+          </svg>
+        </div>
+        <div class="lg:col-span-4">
+          <div class="caps mb-2">已选中节点</div>
+          <template x-if="activeNode >= 0">
+            <div>
+              <h3 class="font-display text-2xl text-bone leading-tight" x-text="pipelineNodes[activeNode].t"></h3>
+              <div class="font-mono text-sm text-ash mt-1" x-text="pipelineNodes[activeNode].tk"></div>
+              <p class="text-bone/85 text-sm leading-relaxed mt-3" x-text="pipelineNodes[activeNode].body"></p>
+              <div class="mt-4 grid grid-cols-2 gap-px bg-edge-2 border border-edge-2">
+                <div class="bg-ink-0 p-3">
+                  <div class="caps">前瞻 P/E</div>
+                  <div class="font-mono tabular text-bone text-lg" x-text="pipelineNodes[activeNode].pe"></div>
+                </div>
+                <div class="bg-ink-0 p-3">
+                  <div class="caps">状态</div>
+                  <div class="font-mono text-sm" :class="pipelineNodes[activeNode].statusCls" x-text="pipelineNodes[activeNode].status"></div>
+                </div>
+              </div>
+              <div class="mt-3" x-show="pipelineNodes[activeNode].holding">
+                <span class="caps text-ember"><span class="holding-dot"></span>Tom · 持仓(或对标)</span>
+              </div>
+            </div>
+          </template>
+          <template x-if="activeNode < 0">
+            <p class="text-ash text-sm">
+              这条管线从左向右流动。需求驱动算力;算力拉动存储 + 代工 + 设备 + 封装;
+              所有这一切又拉动电力。瓶颈在每一轮周期里轮转。
+              <br><br>点击任一节点查看。
+            </p>
+          </template>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cycle dashboard -->
+    <div class="section-rule mt-24"><span class="section-rule-text">↳ 7.2 · 周期仪表盘 · 四象限交叉验证</span></div>
+
+    <div class="grid lg:grid-cols-12 gap-5">
+      <div class="lg:col-span-7 card p-7 tick-corner relative">
+        <div class="watermark">SEMI·RS · 2026.05.21</div>
+        <div class="flex items-end justify-between mb-2">
+          <h3 class="font-display text-2xl text-bone">我们处在周期的哪个位置</h3>
+          <span class="phase-chip phase-A phase-pulse">Phase A · 中段 · 高确信</span>
+        </div>
+        <p class="text-ash text-sm mb-6">四个象限同向确认(F3·E 第 6 条规则)。</p>
+
+        <div class="grid grid-cols-2 gap-px bg-edge-2 border border-edge-2">
+          <template x-for="g in gauges" :key="g.k">
+            <div class="bg-ink-0 p-5">
+              <div class="flex items-baseline justify-between">
+                <div class="caps" x-text="g.label"></div>
+                <span class="font-mono text-[10px]" :class="g.dirCls" x-text="g.dir"></span>
+              </div>
+              <div class="relative my-4" style="height: 80px;">
+                <svg viewBox="0 0 200 110" class="w-full h-full">
+                  <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="#222b44" stroke-width="6" class="gauge-arc"/>
+                  <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" :stroke="g.color" stroke-width="6" class="gauge-arc"
+                        :stroke-dasharray="251" :stroke-dashoffset="251 - (251 * g.value / 100)"/>
+                  <text x="100" y="92" text-anchor="middle" font-family="JetBrains Mono" font-size="22" fill="#E8E4D9" :font-weight="600" x-text="g.display"></text>
+                </svg>
+              </div>
+              <div class="font-display text-base text-bone leading-tight" x-text="g.value_label"></div>
+              <p class="text-ash text-xs mt-1" x-text="g.signal"></p>
+            </div>
+          </template>
+        </div>
+        <p class="text-ash text-xs mt-4">
+          来源:Capex 取自 2026 Q1 超大规模云厂商财报(uncoveralpha · thenextweb)。
+          CoWoS 来自 Astute / iTiger。
+          HBM ASP 来自 siliconanalysts.com。
+          市值加权股票代理 = SOXX / SMH 6 个月变化。
+        </p>
+      </div>
+
+      <div class="lg:col-span-5 flex flex-col gap-5">
+        <!-- Holdings list -->
+        <div class="card p-6 tick-corner">
+          <div class="caps mb-2">Tom 在各节点的仓位</div>
+          <p class="text-ash text-xs">小规模、锚定式持仓,聚焦在管线的瓶颈端。</p>
+          <div class="mt-4 space-y-2 text-sm">
+            <template x-for="h in holdings" :key="h.tk">
+              <div class="flex items-baseline justify-between border-b border-edge-1 pb-2">
+                <div>
+                  <span class="font-mono text-bone" x-text="h.tk"></span>
+                  <span class="text-ash text-xs ml-2" x-text="h.role"></span>
+                </div>
+                <span class="font-mono tabular text-[11px]" :class="h.cls" x-text="h.note"></span>
+              </div>
+            </template>
+          </div>
+        </div>
+
+        <!-- Trust checklist -->
+        <div class="card p-6 tick-corner">
+          <div class="caps mb-2">请你亲自核实这三个数字</div>
+          <p class="text-ash text-xs">在采信本页任何内容之前——以下三个数据点在公开来源之间分歧最大。建议独立再核。</p>
+          <ul class="mt-4 space-y-3 text-sm text-bone/85">
+            <li class="flex gap-3">
+              <span class="text-ember font-mono">01 ·</span>
+              <span><span class="text-bone">Samsung 2026 Q1 HBM 份额</span>——Counterpoint 称 35%(Q3-25),Astute 称 17%(Q1-26)。请等待下一次财报电话会确认。</span>
+            </li>
+            <li class="flex gap-3">
+              <span class="text-ember font-mono">02 ·</span>
+              <span><span class="text-bone">CoWoS 分配占比</span>——NVDA 60% 的份额来自供应链口径,而非 TSMC 官方披露。请用 TSMC 季度电话会交叉验证。</span>
+            </li>
+            <li class="flex gap-3">
+              <span class="text-ember font-mono">03 ·</span>
+              <span><span class="text-bone">TSMC N2 良率 70%</span>——单一英文来源,TSMC 至今未官方披露。</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Decision tree -->
+    <div class="section-rule mt-24"><span class="section-rule-text">↳ 7.3 · "如果只能买三只" · 交互式决策</span></div>
+
+    <div class="card p-7 tick-corner relative" x-data="decisionTree()">
+      <div class="watermark">SEMI·RS · 2026.05.21</div>
+
+      <div x-show="step === 0">
+        <h3 class="font-display text-2xl text-bone">第 1 / 3 步 · 你最看重什么?</h3>
+        <p class="text-ash text-sm mt-1">选一个。没有标准答案。</p>
+        <div class="grid md:grid-cols-4 gap-3 mt-6">
+          <button class="choice-btn text-left p-4" @click="answers.priority = 'valuation'; step = 1">
+            <div class="font-display text-base text-bone">估值</div>
+            <div class="text-xs text-ash mt-1">买周期里最便宜的。</div>
+          </button>
+          <button class="choice-btn text-left p-4" @click="answers.priority = 'growth'; step = 1">
+            <div class="font-display text-base text-bone">成长</div>
+            <div class="text-xs text-ash mt-1">买复合增长最快的。</div>
+          </button>
+          <button class="choice-btn text-left p-4" @click="answers.priority = 'moat'; step = 1">
+            <div class="font-display text-base text-bone">护城河</div>
+            <div class="text-xs text-ash mt-1">买没人能替代的。</div>
+          </button>
+          <button class="choice-btn text-left p-4" @click="answers.priority = 'cycle'; step = 1">
+            <div class="font-display text-base text-bone">周期切入</div>
+            <div class="text-xs text-ash mt-1">在上行周期早段买入。</div>
+          </button>
+        </div>
+      </div>
+
+      <div x-show="step === 1">
+        <h3 class="font-display text-2xl text-bone">第 2 / 3 步 · 持有周期?</h3>
+        <div class="grid md:grid-cols-3 gap-3 mt-6">
+          <button class="choice-btn text-left p-4" @click="answers.horizon = '3m'; step = 2">
+            <div class="font-display text-base text-bone">3 个月</div>
+            <div class="text-xs text-ash mt-1">事件驱动 · 动量。</div>
+          </button>
+          <button class="choice-btn text-left p-4" @click="answers.horizon = '12m'; step = 2">
+            <div class="font-display text-base text-bone">12 个月</div>
+            <div class="text-xs text-ash mt-1">周期 / 盈利预期上修。</div>
+          </button>
+          <button class="choice-btn text-left p-4" @click="answers.horizon = 'multi'; step = 2">
+            <div class="font-display text-base text-bone">多年</div>
+            <div class="text-xs text-ash mt-1">只买复利型的。</div>
+          </button>
+        </div>
+        <button class="caps mt-6 text-ash hover:text-bone" @click="step = 0">← 返回</button>
+      </div>
+
+      <div x-show="step === 2">
+        <h3 class="font-display text-2xl text-bone">第 3 / 3 步 · 风险偏好?</h3>
+        <div class="grid md:grid-cols-3 gap-3 mt-6">
+          <button class="choice-btn text-left p-4" @click="answers.risk = 'low'; step = 3; compute()">
+            <div class="font-display text-base text-bone">低</div>
+            <div class="text-xs text-ash mt-1">只买高质量垄断型公司。</div>
+          </button>
+          <button class="choice-btn text-left p-4" @click="answers.risk = 'mid'; step = 3; compute()">
+            <div class="font-display text-base text-bone">中</div>
+            <div class="text-xs text-ash mt-1">合理价格的周期股。</div>
+          </button>
+          <button class="choice-btn text-left p-4" @click="answers.risk = 'high'; step = 3; compute()">
+            <div class="font-display text-base text-bone">高</div>
+            <div class="text-xs text-ash mt-1">投机 / 杠杆类。</div>
+          </button>
+        </div>
+        <button class="caps mt-6 text-ash hover:text-bone" @click="step = 1">← 返回</button>
+      </div>
+
+      <div x-show="step === 3">
+        <div class="caps mb-2">推荐的三只组合</div>
+        <h3 class="font-display text-2xl text-bone">基于
+          <span class="text-ember" x-text="answers.priority"></span> ·
+          <span class="text-ember" x-text="answers.horizon"></span> ·
+          <span class="text-ember" x-text="answers.risk"></span> 风险
+        </h3>
+
+        <div class="grid md:grid-cols-3 gap-px mt-6 bg-edge-2 border border-edge-2">
+          <template x-for="b in basket" :key="b.tk">
+            <div class="bg-ink-0 p-5">
+              <div class="font-display text-2xl text-bone" x-text="b.tk"></div>
+              <div class="caps mt-1" x-text="b.role"></div>
+              <p class="text-bone/85 text-xs mt-3 leading-relaxed" x-text="b.why"></p>
+              <div class="mt-4 flex items-baseline justify-between">
+                <span class="caps">前瞻 P/E</span>
+                <span class="font-mono tabular text-bone" x-text="b.pe"></span>
+              </div>
+            </div>
+          </template>
+        </div>
+
+        <div class="mt-6 p-4 border border-risk/30 bg-risk/[0.04] rounded-sm">
+          <div class="caps text-risk mb-1.5">重要提示</div>
+          <p class="text-bone/90 text-sm leading-relaxed">
+            <span class="text-bone">这是一份研究记录,不构成投资建议。</span>
+            从 12 只清单里挑出三只代码,不足以构成一套组合策略。
+            持有期、仓位规模、税务考量,以及个人风险偏好,
+            都在本工具之外。请逐项对照来源链接核实每一个数字;
+            若有疑问,请咨询持牌顾问。
+          </p>
+        </div>
+
+        <button class="caps mt-6 text-ash hover:text-bone" @click="step = 0; answers = {}">↻ 重新开始</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     FOOTER
+     ============================================================ -->
+<footer class="border-t border-edge-2 mt-24" id="footer">
+  <div class="max-w-[1400px] mx-auto px-6 py-14">
+    <div class="grid md:grid-cols-12 gap-10">
+      <div class="md:col-span-4">
+        <div class="font-display text-2xl text-bone leading-tight">半导体研究站</div>
+        <p class="text-ash text-sm mt-3 leading-relaxed">
+          单文件研究界面。所有数据均带出处与置信度标签,关注周期信号。
+          由 Tom 在 F3·E 框架下维护。
+        </p>
+        <div class="mt-5 caps">最新快照</div>
+        <div class="font-mono text-bone text-sm mt-1">2026 · 05 · 21</div>
+      </div>
+
+      <div class="md:col-span-4">
+        <div class="caps mb-3">优先核实的三个数字</div>
+        <ul class="text-ash text-sm leading-relaxed space-y-2">
+          <li>① Samsung 2026 Q1 HBM 份额 —— 来源之间分歧很大</li>
+          <li>② TSMC N2 良率 —— 单一英文来源</li>
+          <li>③ CoWoS 中 NVDA 占 60% —— 来自供应链估算</li>
+        </ul>
+      </div>
+
+      <div class="md:col-span-4">
+        <div class="caps mb-3">本页使用的置信度梯度</div>
+        <div class="space-y-2 text-sm">
+          <div class="flex items-center gap-2"><span class="conf conf-primary">一手</span><span class="text-ash">公司 IR / SEC / 财报</span></div>
+          <div class="flex items-center gap-2"><span class="conf conf-secondary">二手</span><span class="text-ash">TrendForce / Counterpoint 等</span></div>
+          <div class="flex items-center gap-2"><span class="conf conf-estimate">估算</span><span class="text-ash">基于公开数据的推算</span></div>
+          <div class="flex items-center gap-2"><span class="conf conf-unknown">存疑</span><span class="text-ash">存在争议 / 未经证实</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-12 pt-8 border-t border-edge-2 grid md:grid-cols-2 gap-6 text-xs text-ash">
+      <div>
+        <span class="caps text-risk">重要提示 · </span>
+        本页面是一份研究记录与教育工具。其中任何内容均不构成投资建议、推荐或要约。
+        请逐项对照所附来源核实每一个数据。任何交易前,请咨询持牌顾问。
+      </div>
+      <div class="md:text-right">
+        单文件构建:Tailwind · D3 · GSAP · Alpine。无构建步骤、无埋点分析。
+        <br>
+        <span class="font-mono">© Tom · F3·E · 2026</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+</main>
+
+<!-- ============================================================
+     DATA + INTERACTIVE LOGIC
+     ============================================================ -->
+<script>
+// ---------- POPSCI · 8-step process ----------
+function popsci() {
+  return {
+    active: 0,
+    steps: [
+      {t:'沙 → 硅', s:'石英砂被还原为 99.9999999% 高纯硅锭。', dur:'2 周',
+       long:"石英砂(SiO₂)在电弧炉中被还原,再经化学纯化达到九个九的纯度。Czochralski(直拉)法从熔融硅中拉出单晶硅锭——一根完美的圆柱,约 200 公斤,是所有芯片的种子。",
+       reality:"一根 Czochralski 硅锭的生长可能耗时 24 小时,重量超过一辆小车。每片晶圆的镜面平整度极高,只要存在一个原子级缺陷,对应位置的裸片就会失效。",
+       vendors:[{t:'Shin-Etsu 信越', r:'晶圆供应商(日)', share:'33%'}, {t:'SUMCO', r:'晶圆供应商(日)', share:'27%'}, {t:'GlobalWafers 环球晶', r:'(台)', share:'15%'}],
+       nums:[{k:'纯度(每十亿原子杂质数)', v:'< 1'}, {k:'硅锭重量', v:'200 kg'}, {k:'晶圆直径', v:'300 mm'}]},
+      {t:'硅锭 → 晶圆', s:'金刚石线锯把硅锭切成 0.78mm 厚的圆片。', dur:'1 天',
+       long:"金刚石线锯将 200kg 硅锭切成约 775 微米厚的圆形晶圆。每个表面随后经过化学机械抛光(CMP),平整度优于人类制造的任何其他表面。",
+       reality:"300mm 晶圆的直径约 28cm,接近一个餐盘大小。约 25% 的硅锭材料以切口(kerf)的形式损耗掉。",
+       vendors:[{t:'Disco', r:'线锯(日)', share:'独占'}, {t:'Lasertec', r:'检测(日)', share:'EUV 掩膜检测'}],
+       nums:[{k:'晶圆厚度', v:'775 μm'}, {k:'单片 300mm 裸片数', v:'~700'}, {k:'表面平整度', v:'< 5 nm'}]},
+      {t:'光刻胶涂布', s:'在晶圆表面旋涂出 100nm 的光敏聚合物薄膜。', dur:'数分钟',
+       long:"晶圆进入旋涂机:光刻胶从圆心倒下,离心力将其甩成均匀的 100nm 薄膜。EUV 级光刻胶仍是未解的难题——化学本身就是真实的瓶颈。",
+       reality:"光刻胶膜厚约为一根头发丝直径的 1/300。一颗 30nm 的尘粒,就足以杀死它下方的整颗裸片。",
+       vendors:[{t:'Tokyo Electron(TEL)', r:'涂胶 / 显影', share:'~90%'}, {t:'JSR', r:'EUV 光刻胶化学', share:'≈ 双寡头'}, {t:'Shin-Etsu 信越', r:'光刻胶化学', share:'并列领先'}],
+       nums:[{k:'光刻胶厚度', v:'≈ 100 nm'}, {k:'涂布均匀性', v:'< 1 nm'}, {k:'致命缺陷尺寸', v:'~ 30 nm'}]},
+      {t:'EUV 曝光', s:'用 13.5nm 光,通过反射式光学系统把芯片图案投影上去。', dur:'每颗 die 数秒',
+       long:"ASML EUV 扫描机用 13.5nm 极紫外光曝光光刻胶。在这一波长下没有任何玻璃透明,因此光学系统全部采用反射——八片精度史无前例的 Zeiss 反射镜。掩膜本身也是反射式的。",
+       reality:"一台 ASML High-NA EUV 售价约 3.8 亿美元,装机需用 90 个集装箱。单次曝光数秒完成一颗裸片,但一片晶圆要在不同机台间往返 80–100 次才能完工。",
+       vendors:[{t:'ASML', r:'光刻(荷)', share:'~100% EUV'}, {t:'Zeiss SMT', r:'光学(德)', share:'独家供应'}, {t:'Nikon / Canon', r:'DUV(日)', share:'成熟节点'}],
+       nums:[{k:'EUV 波长', v:'13.5 nm'}, {k:'EXE:5200 标价', v:'~ $380 M'}, {k:'单片晶圆经过机台数', v:'80 – 100'}]},
+      {t:'显影 + 刻蚀', s:'被曝光的光刻胶溶解,等离子体刻蚀下方的硅。', dur:'数分钟',
+       long:"曝光后,显影液冲掉可溶区域的光刻胶,显现出图案。随后,等离子体刻蚀机用反应性离子在硅上「雕刻」,做到原子级精度。",
+       reality:"现代刻蚀机一次只处理一层原子(ALE)。Lam Research 与 AMAT 合计占据刻蚀市场约三分之二。",
+       vendors:[{t:'Lam Research', r:'刻蚀(美)', share:'~50%'}, {t:'Applied Materials', r:'刻蚀 + 薄膜', share:'~30%'}, {t:'TEL', r:'等离子刻蚀(日)', share:'~15%'}],
+       nums:[{k:'刻蚀精度', v:'1 层原子'}, {k:'等离子体温度', v:'10,000 °C'}, {k:'图案纵横比', v:'> 50 : 1'}]},
+      {t:'离子注入 + 退火', s:'离子枪把掺杂原子射进硅晶格。', dur:'数小时',
+       long:"离子注入机把磷或硼原子加速到很高速度,射入硅晶格,形成晶体管源 / 漏端的掺杂区。随后的退火工序修复晶格损伤。",
+       reality:"离子注入机本质是放在洁净间地板上的粒子加速器。AMAT 几乎垄断了这块市场。",
+       vendors:[{t:'Applied Materials', r:'离子注入(美)', share:'~70%'}, {t:'Axcelis', r:'(美)', share:'~30%'}],
+       nums:[{k:'离子能量', v:'5 – 500 keV'}, {k:'剂量精度', v:'0.5%'}, {k:'AMAT 市占', v:'~70%'}]},
+      {t:'金属互连', s:'铜大马士革互连在晶体管上方堆叠 15+ 层。', dur:'数天',
+       long:"晶体管做完后,晶圆进入 BEOL(后段制程)。逐层沉积、图形化、抛光、堆叠铜互连——叠到晶体管平面上方 15+ 层。",
+       reality:"一颗 B200 GPU 内部最长的铜布线总长度约 80 公里。每一层都要经历沉积、CMP 抛光、光刻、刻蚀。",
+       vendors:[{t:'Applied Materials', r:'PVD / CVD', share:'~30%'}, {t:'Lam Research', r:'沉积 + CMP', share:'~25%'}, {t:'Ebara', r:'CMP(日)', share:'并列领先'}],
+       nums:[{k:'BEOL 层数', v:'15 – 20'}, {k:'单片裸片铜布线总长', v:'~ 80 km'}, {k:'单层厚度', v:'< 200 nm'}]},
+      {t:'测试 + 封装', s:'对每颗裸片探针测试,切割、装到基板、塑封。', dur:'数周',
+       long:"每颗裸片在晶圆级用探针电测(检测领域由 KLAC 主导)。良品裸片从晶圆上切下,键合到 interposer / 基板(CoWoS 或类似工艺),再通过引线键合或倒装焊连接,塑封后做终测。",
+       reality:"高端 GPU 上,封装的成本可达内部硅裸片的 10 倍。CoWoS 是整个 AI 建设的卡脖子点。",
+       vendors:[{t:'KLA', r:'检测', share:'~50%'}, {t:'TSMC', r:'CoWoS 封装', share:'领先'}, {t:'Amkor / ASE 日月光', r:'OSAT', share:'并列领先'}],
+       nums:[{k:'KLAC 检测市占', v:'~50%'}, {k:'CoWoS 单封装价', v:'$500 – 2,000'}, {k:'晶圆到出货周期', v:'12 – 16 周'}]}
+    ]
+  }
+}
+
+// ---------- CPU PARTIES ----------
+function cpuModule() {
+  return {
+    parties: [
+      {tag:'01 · INCUMBENT', name:'x86', subtitle:'Intel + AMD 双寡头', lic:'封闭(交叉授权)', reps:'Intel · AMD', use:'PC · 数据中心',
+       share:'70%', shareNum:70, trend:'↘ 每年 -3pp', trendCls:'text-risk', phase:'Phase D', phaseCls:'phase-D',
+       bet:'AMD 在 x86 内部抢份额 + Intel Foundry 作为美国战略资产。即便在下行通道里,x86 仍占据企业级支出的大部分。',
+       risk:'云厂商正在以 ARM 为新标准;两家在毛利率上苦战。',
+       tickers:'INTC · AMD'},
+      {tag:'02 · RISING', name:'ARM', subtitle:'剑桥 IP 授权方', lic:'IP 授权', reps:'Apple · Qualcomm · Ampere · NVDA Grace', use:'移动 · Mac · 云端',
+       share:'25%', shareNum:25, trend:'↗ 每年 +3pp', trendCls:'text-ok', phase:'Phase A', phaseCls:'phase-A',
+       bet:'数据中心 ARM 化:NVDA Grace、AWS Graviton、Ampere Altra。每一笔 TCO 上的胜利都是永久的——负载几乎不会再回到 x86。',
+       risk:'ARM 的版税模式仍在变化;客户面临整合压力。',
+       tickers:'ARM · QCOM · AMZN(Graviton)'},
+      {tag:'03 · INSURGENT', name:'RISC-V', subtitle:'开源指令集', lic:'开源(免费)', reps:'SiFive · 阿里·平头哥 · Tenstorrent', use:'IoT · 中国 · AI 加速器',
+       share:'3%', shareNum:3, trend:'↗ 每年 +1pp', trendCls:'text-ok', phase:'Phase B', phaseCls:'phase-B',
+       bet:'国内替代 ARM 的方案;AI 加速器厂商(如 Tenstorrent)用 RISC-V 核作控制面。',
+       risk:'生态落后数年;扩展指令彼此不兼容,碎片化严重。',
+       tickers:'TT(未上市)· 阿里 · 中国本土厂商'},
+      {tag:'04 · VERTICAL', name:'Apple Silicon', subtitle:'单一公司,ARM 自研', lic:'自研(ARM v9)', reps:'M 系 · A 系 · S 系', use:'Mac · iPad · iPhone · Vision Pro',
+       share:'N/A', shareNum:0, trend:'自用', trendCls:'text-ash', phase:'Phase A', phaseCls:'phase-A',
+       bet:'无法直接投资。但意义在于:一家公司凭借与 TSMC 的深度合作,把每瓦性能拉到对手的 3 倍,重新定义了"一个架构团队"能做到的边界。',
+       risk:'从质量维度看几乎没有风险。风险在监管 / 估值。',
+       tickers:'AAPL'}
+    ]
+  }
+}
+
+// Pipeline demo
+function pipelineDemo() {
+  return {
+    mode: 'inorder',
+    stages: [
+      {name:'取指', short:'IF'},
+      {name:'译码', short:'ID'},
+      {name:'执行', short:'EX'},
+      {name:'访存', short:'MEM'},
+      {name:'写回', short:'WB'}
+    ],
+    instructions: [],
+    cycle: 0,
+    flushed: 0,
+    throughput: 0,
+    timer: null,
+    init() { this.restart(); },
+    restart() {
+      if (this.timer) clearInterval(this.timer);
+      this.instructions = [];
+      this.cycle = 0;
+      this.flushed = 0;
+      this.throughput = 0;
+      const labels = ['I1','I2','I3','I4','I5','I6'];
+      const cols = ['#4A9EFF','#74b8ff','#5fd1a0','#f0b94e','#FF6B35','#c14ce0'];
+      let issued = 0;
+      const tick = () => {
+        this.cycle++;
+        // advance existing
+        this.instructions.forEach(i => {
+          if (!i.flushed && i.x < 100) i.x += 4;
+        });
+        // mispredict logic
+        if (this.mode === 'mispredict' && this.cycle === 6 && !this._mis) {
+          this._mis = true;
+          this.instructions.forEach(i => { if (i.x < 90) { i.flushed = true; this.flushed++; } });
+        }
+        // issue new
+        if (issued < 6 && this.cycle % (this.mode === 'inorder' ? 5 : 2) === 0) {
+          this.instructions.push({label: labels[issued], color: cols[issued], x: 0, flushed: false});
+          issued++;
+        }
+        // throughput
+        const completed = this.instructions.filter(i => i.x >= 95 && !i.flushed).length;
+        this.throughput = completed / (this.cycle || 1);
+        if (this.cycle >= 30) clearInterval(this.timer);
+      };
+      this.timer = setInterval(tick, 380);
+    }
+  };
+}
+
+// ---------- GPU MODULE ----------
+function gpuModule() {
+  return {
+    activeGpu: 3, // GB300 default
+    activeMoat: 0,
+    nvdaRoadmap: [
+      {name:'H100', launch:'2023', process:'TSMC 4N', hbm:'HBM3 80GB', fp4:'—', tdp:'700W',
+       phase:'Phase D 末段', phaseCls:'phase-D', confidence:'primary',
+       status:'在售,生命周期末段,但仍是推理主力。', note:'80GB HBM3,700W SXM / 350W PCIe。FP8 4 PFLOPS。定义了 Phase A 的那颗芯片。',
+       source:'nvidia.com/en-us/data-center/h100',
+       specs:[{k:'HBM',v:'3 · 80 GB'},{k:'FP8',v:'4 PFLOPS'},{k:'显存带宽',v:'3.35 TB/s'},{k:'TDP',v:'700 W(SXM)'}]},
+      {name:'B200', launch:'2024', process:'TSMC 4NP', hbm:'HBM3E 192GB', fp4:'20 PFLOPS', tdp:'1000W',
+       phase:'Phase A', phaseCls:'phase-A', confidence:'primary',
+       status:'量产中。当前的事实标准。', note:'双 die chiplet,2080 亿晶体管。第一颗明确为 FP4 推理设计的 GPU。',
+       source:'wccftech.com/nvidia-blackwell-gpu-architecture-official',
+       specs:[{k:'HBM',v:'3E · 192 GB'},{k:'FP4',v:'20 PFLOPS'},{k:'显存带宽',v:'8.0 TB/s'},{k:'晶体管',v:'208 B(双 die)'}]},
+      {name:'GB200 NVL72', launch:'2025', process:'4NP + Grace', hbm:'13.5TB 池化', fp4:'每机柜 1.44 EFLOPS', tdp:'~120 kW',
+       phase:'Phase A', phaseCls:'phase-A', confidence:'primary',
+       status:'规模出货。超大规模云厂商采购的标准机柜形态。', note:'单个液冷机柜内 72 颗 Blackwell GPU + 36 颗 Grace CPU。单一故障域。',
+       source:'nvidia.com/en-us/data-center/gb200-nvl72',
+       specs:[{k:'每机柜 GPU 数',v:'72'},{k:'每机柜 CPU 数',v:'36 Grace'},{k:'每机柜 FP4',v:'1.44 EFLOPS'},{k:'每机柜功耗',v:'120 kW'}]},
+      {name:'GB300', launch:'2026 年 1 月', process:'TSMC 4NP', hbm:'HBM3E 288GB · 12-Hi', fp4:'15 PFLOPS', tdp:'1400W',
+       phase:'Phase A', phaseCls:'phase-A', confidence:'primary',
+       status:'已出货(2026 年 1 月)。每机柜 1.1 EFLOPS。', note:'Blackwell Ultra。FP4 相对 B200 提升 66.7%。HBM3E 12-Hi 来自 SK Hynix。',
+       source:'developer.nvidia.com/blog/inside-nvidia-blackwell-ultra',
+       specs:[{k:'HBM',v:'3E · 288 GB'},{k:'每 GPU FP4',v:'15 PFLOPS'},{k:'每机柜 FP4',v:'1.1 EFLOPS'},{k:'TDP',v:'1400 W'}]},
+      {name:'Vera Rubin VR200', launch:'2026 H2', process:'TSMC N3P', hbm:'HBM4 288GB', fp4:'50 PFLOPS', tdp:'待定',
+       phase:'Phase A→B', phaseCls:'phase-A', confidence:'secondary',
+       status:'2026 Q1 送样;H2 爬坡量产。', note:'NVL144 机柜 = 3.6 EFLOPS,GB300 的 3.3 倍。已从 TSMC 取回 6 颗回片。',
+       source:'nextplatform.com 2026-01-06',
+       specs:[{k:'HBM',v:'4 · 288 GB'},{k:'FP4(推理)',v:'50 PFLOPS'},{k:'显存带宽',v:'22 TB/s'},{k:'机柜',v:'NVL144'}]},
+      {name:'Rubin Ultra', launch:'2027', process:'TSMC N2', hbm:'HBM4E 1TB', fp4:'100 PFLOPS', tdp:'3600W',
+       phase:'Phase B', phaseCls:'phase-B', confidence:'secondary',
+       status:'设计中。单 socket 4 颗光罩极限 chiplet。', note:'Kyber 机柜形态 = 15 EFLOPS 推理。首颗每 GPU 约 3 kW 的器件。',
+       source:'tomshardware.com 2026-03-19',
+       specs:[{k:'HBM',v:'4E · 1 TB'},{k:'每 GPU FP4',v:'100 PFLOPS'},{k:'每 socket chiplet 数',v:'4'},{k:'TDP',v:'3600 W'}]},
+      {name:'Feynman', launch:'2028', process:'估计 N2', hbm:'后 HBM4E', fp4:'待定', tdp:'待定',
+       phase:'Phase B/C', phaseCls:'phase-B', confidence:'secondary',
+       status:'仅有路线图。第 7 代 Tensor Core;3D 堆叠。', note:'细节稀少。关注 GTC 2027 确认。',
+       source:'tweaktown.com 2026-03',
+       specs:[{k:'代际',v:'第 7 代 Tensor / 第 6 代 RT'},{k:'堆叠',v:'3D'},{k:'目标年份',v:'2028'},{k:'置信度',v:'仅路线图'}]}
+    ],
+    moatLayers: [
+      {label:'01 · SILICON', name:'硬件', body:'最强原始 FLOPS、最高显存带宽、最强 NVLink。但每个对手最终都能在硅本身上追平——TPU v6e 与 Trainium 2 在每瓦性能上都已具备可信度。',
+       counter:'按 Google 自家基准,TPU v6e 在每瓦性能上领先。AMD MI355X 也在追近。'},
+      {label:'02 · SOFTWARE', name:'CUDA + 生态', body:'CUDA、cuDNN、TensorRT、NCCL 已积累 18 年。任何主流框架在 NVDA 上第一天就能跑。其他厂商都得透过 XLA / ROCm,付出性能与稳定性的双重税。',
+       counter:'PyTorch + XLA + OpenAI Triton 正在缓慢地把 CUDA 抽象掉。真实存在,但很慢。'},
+      {label:'03 · NETWORK', name:'NVLink + InfiniBand', body:'机柜内 GPU 之间 600+ GB/s 互联。在大规模训练里,网络已经比 GPU 本身更难做好。',
+       counter:'Google 的 OCS + TPU pod;Amazon 的 EFA。自用闭环,但都有可信度。'},
+      {label:'04 · SYSTEMS', name:'DGX / NVL 机柜', body:'NVDA 卖整个机柜:散热、交换、BMC、软件全包。没有别人能把集成做到这么密。一家 Lambda Labs 客户几周内就能拿到一套可用系统。',
+       counter:'超大规模云厂商为压低单 GPU 成本,愿意自己做集成,只要力所能及就做。'},
+      {label:'05 · LOCKIN', name:'切换成本', body:'一个训练好的模型 + 服务栈,在硬件间迁移大约要付出 6-12 个月的工程投入。少有团队愿意只为省 20% 成本承担这一开销。',
+       counter:'Anthropic、Apple 以及少数超大规模云厂商已经做过。代价真实存在,但并非无限大。'}
+    ]
+  };
+}
+
+// ---------- MEMORY MODULE ----------
+function memoryModule() {
+  return {
+    hbmVendors: [
+      {name:'SK Hynix', label:'2026 Q1 · HBM 份额', range:[55,62], point:57, color:'#4A9EFF', confidence:'secondary',
+       note:'12-Hi 自 2025 年 9 月量产;拿走 NVDA Rubin 约 70% 的产能。',
+       sourceNote:'Counterpoint Q3-25 + Astute Q1-26。差异来自"仅 HBM3E"与"全部 HBM"口径不同。',
+       tomHolding:true},
+      {name:'Samsung', label:'2026 Q1 · HBM 份额', range:[17,35], point:21, color:'#FF6B35', confidence:'secondary',
+       note:'已通过 NVDA HBM4 10/11 Gb/s 等级认证(2026 年 3 月)。目标年底份额 >30%。',
+       sourceNote:'KEDGlobal · Astute。宽区间本身就是数据。Counterpoint Q3-25 给出 35%;Astute Q1-26 给出 17%。',
+       tomHolding:false},
+      {name:'Micron', label:'2026 Q1 · HBM 份额', range:[11,21], point:16, color:'#5fd1a0', confidence:'secondary',
+       note:'HBM4 送样中。Vera Rubin 分配份额低于 SK;但在悄悄拿份额。',
+       sourceNote:'TrendForce 2026-01-09。部分报告显示 Micron 已小幅超过 Samsung。',
+       tomHolding:true}
+    ]
+  }
+}
+
+// HBM stack
+function hbmStack() {
+  return {
+    gen: 'hbm3e',
+    active: 0,
+    stackInfo: {
+      hbm3:  {layers: 8,  capacity: '24 GB',  bw: '819 GB/s', asp: '~ $200'},
+      hbm3e: {layers: 12, capacity: '36 / 48 GB', bw: '1.2 TB/s', asp: '~ $300'},
+      hbm4:  {layers: 16, capacity: '64 GB',  bw: '1.6+ TB/s', asp: '~ $500'}
+    },
+    layerName(i) {
+      return i === 0 ? '顶部裸片 · 封顶层' : `DRAM 裸片 #${this.stackInfo[this.gen].layers - i}`;
+    },
+    layerInfo(i) {
+      const total = this.stackInfo[this.gen].layers;
+      if (i === total - 1) return "基底裸片——直接键合到硅 interposer 上的那一层。承担 TSV、ECC 逻辑与 IO PHY。";
+      if (i === 0) return "最顶层的 DRAM 裸片——上方加一片薄硅盖,提供机械与热保护。如果键合对位失准,这一层是最先失效的。";
+      return "一颗标准 DRAM 裸片——减薄到约 50µm,打穿 TSV(铜质硅通孔),用热压键合与上下层相连。叠层超过 8 层后良率快速下滑;只有 SK Hynix 跑通了成熟的 12-Hi。";
+    }
+  }
+}
+
+// ---------- FOUNDRY MODULE ----------
+function foundryModule() {
+  return {
+    nodes: [
+      {name:'180 nm', gate:130, px:18, year:'1999'},
+      {name:'65 nm',  gate:35, px:9,  year:'2006'},
+      {name:'28 nm',  gate:30, px:8,  year:'2011'},
+      {name:'14 nm',  gate:20, px:6,  year:'2014'},
+      {name:'7 nm',   gate:20, px:5,  year:'2018'},
+      {name:'5 nm',   gate:18, px:4,  year:'2020'},
+      {name:'3 nm',   gate:16, px:3.5,year:'2022'},
+      {name:'2 nm',   gate:14, px:3,  year:'2025 Q4'},
+      {name:'A14 (CFET)', gate:12, px:2.6, year:'2027+'}
+    ]
+  }
+}
+
+// ---------- EQUIPMENT MODULE ----------
+function equipModule() {
+  return {
+    hoveredStep: null,
+    hoveredVendor: null,
+    processSteps: [
+      {idx:'01', k:'coat', name:'光刻胶涂布 / 显影', short:'EBR · 旋涂', vendors:['TEL']},
+      {idx:'02', k:'litho', name:'光刻', short:'EUV · DUV', vendors:['ASML','Nikon','Canon']},
+      {idx:'03', k:'etch_dry', name:'等离子刻蚀', short:'干法 / ALE', vendors:['LRCX','AMAT','TEL']},
+      {idx:'04', k:'cvd', name:'CVD · ALD 沉积', short:'气相', vendors:['AMAT','LRCX','TEL']},
+      {idx:'05', k:'pvd', name:'PVD 沉积', short:'溅射', vendors:['AMAT','LRCX']},
+      {idx:'06', k:'implant', name:'离子注入', short:'掺杂枪', vendors:['AMAT','Axcelis']},
+      {idx:'07', k:'cmp', name:'CMP 抛光', short:'平坦化', vendors:['AMAT','Ebara']},
+      {idx:'08', k:'wet_clean', name:'湿法清洗', short:'去微粒', vendors:['LRCX','SCREEN']},
+      {idx:'09', k:'metrology', name:'检测 · 量测', short:'KLA 主导', vendors:['KLAC','AMAT','ASML']},
+      {idx:'10', k:'test', name:'测试 · 探针', short:'晶圆级与终测', vendors:['Teradyne','Advantest']}
+    ],
+    vendors: [
+      {name:'ASML', ticker:'ASML', role:'EUV 光刻', pe:'41.8', note:'EUV 独家供应。High-NA EXE:5200 已出货。', tomHolding:false},
+      {name:'Applied Materials', ticker:'AMAT', role:'品类最齐全', pe:'37.8', note:'PVD · CVD · 离子注入 · CMP。几乎每一道工序都做。', tomHolding:false},
+      {name:'Lam Research', ticker:'LRCX', role:'刻蚀 + 沉积', pe:'40', note:'刻蚀市占约 50%。前瞻 P/E 高出 5 年均值约 97%。', tomHolding:false},
+      {name:'KLA', ticker:'KLAC', role:'检测 · 量测', pe:'35.5', note:'过程控制市占约 50%。低调的垄断者。', tomHolding:false},
+      {name:'Tokyo Electron', ticker:'8035.T', role:'涂胶 / 显影 · 等离子', pe:'—', note:'日。涂胶 / 显影领域绝对领先,刻蚀份额持续上行。', tomHolding:false}
+    ]
+  }
+}
+
+// ---------- PACKAGING MODULE ----------
+function packModule() {
+  return {
+    cowosLayers: [
+      {name:'散热盖(IHS)', sub:'金属盖 · 热界面', vendor:'TSMC 集成', color:'rgba(74,158,255,0.08)'},
+      {name:'HBM 叠层 ×N', sub:'8-Hi / 12-Hi / 16-Hi', vendor:'SK Hynix · Samsung · Micron', color:'rgba(255,107,53,0.08)'},
+      {name:'GPU 裸片 ×M', sub:'计算 chiplet', vendor:'TSMC N4P / N3 / N2', color:'rgba(74,158,255,0.10)'},
+      {name:'硅 interposer', sub:'CoWoS-L · 再布线', vendor:'TSMC', color:'rgba(95,209,160,0.06)'},
+      {name:'C4 微凸块', sub:'裸片 ↔ interposer 键合', vendor:'TSMC + OSAT', color:'rgba(74,158,255,0.06)'},
+      {name:'有机基板(ABF)', sub:'BGA 载板', vendor:'Ibiden · Unimicron · Shinko', color:'rgba(240,185,78,0.07)'},
+      {name:'C5 BGA 焊球', sub:'焊盘', vendor:'OSAT', color:'rgba(74,158,255,0.06)'},
+      {name:'PCB 落点', sub:'系统主板', vendor:'系统 OEM', color:'rgba(74,158,255,0.04)'}
+    ],
+    cowosAlloc: [
+      {customer:'NVIDIA', share_pct:60, role:'Blackwell + Rubin', color:'#4A9EFF'},
+      {customer:'Broadcom', share_pct:18, role:'Google TPU + Meta MTIA', color:'#FF6B35'},
+      {customer:'AMD', share_pct:9, role:'MI300 / MI355X / MI400', color:'#5fd1a0'},
+      {customer:'其他', share_pct:13, role:'Apple · AWS · MediaTek', color:'#f0b94e'}
+    ]
+  }
+}
+
+// Chiplet builder
+function chipletBuilder() {
+  return {
+    dragId: null,
+    slots: [null, null, null, null, null, null, null, null],
+    palette: [
+      {label:'CPU 核', transistors:'10 B', area:80, color:'#4A9EFF', t:10e9, costRate:18},
+      {label:'GPU 计算', transistors:'50 B', area:150, color:'#FF6B35', t:50e9, costRate:24},
+      {label:'HBM 叠层', transistors:'120 B(8-Hi)', area:90, color:'#5fd1a0', t:120e9, costRate:30},
+      {label:'I/O die', transistors:'4 B', area:50, color:'#f0b94e', t:4e9, costRate:8},
+      {label:'NoC 交换', transistors:'2 B', area:35, color:'#c14ce0', t:2e9, costRate:6}
+    ],
+    init() {},
+    dropChiplet(slotIdx) {
+      if (this.dragId === null) return;
+      this.slots[slotIdx] = {...this.palette[this.dragId]};
+      this.dragId = null;
+      this.recalc();
+    },
+    recalc() {},
+    get totalTransistors() {
+      const sum = this.slots.reduce((acc, s) => acc + (s ? s.t : 0), 0);
+      return (sum / 1e9).toFixed(0) + ' B';
+    },
+    get totalArea() {
+      return this.slots.reduce((acc, s) => acc + (s ? s.area : 0), 0);
+    },
+    get totalCost() {
+      const c = this.slots.reduce((acc, s) => acc + (s ? s.area * s.costRate : 0), 0);
+      return c.toFixed(0);
+    },
+    get resemblance() {
+      const cnt = c => this.slots.filter(s => s && s.label === c).length;
+      const cpu = cnt('CPU 核');
+      const gpu = cnt('GPU 计算');
+      const hbm = cnt('HBM 叠层');
+      const io  = cnt('I/O die');
+      if (gpu === 2 && hbm === 4 && io >= 1) return 'AMD MI300X 级 · CoWoS 内 CPU+GPU+HBM';
+      if (gpu === 2 && hbm >= 4) return 'NVDA B200 级 · 双 GPU die,8 叠 HBM';
+      if (gpu === 1 && hbm === 4) return 'NVDA H100 级';
+      if (cpu >= 4 && gpu === 0) return 'AMD Epyc / Intel Xeon 级 chiplet CPU';
+      if (cpu === 1 && gpu === 1 && hbm === 0) return 'Apple M 系级 SoC';
+      if (!this.slots.some(s=>s)) return null;
+      return '定制 MCM——无对应量产产品';
+    }
+  }
+}
+
+// ---------- INVESTMENT MODULE ----------
+function investmentModule() {
+  return {
+    activeNode: -1,
+    pipelineNodes: [
+      // demand lane (y=80)
+      {t:'超大规模云厂', tk:'MSFT/GOOG/META/AMZN', x:80, y:80, holding:false, body:'2026 年合计 Capex 指引 $650–725B,约为 2025 年的 2 倍。所有加速器的最终买家。', pe:'25–40 区间', status:'已承诺', statusCls:'text-ok'},
+      {t:'托管云', tk:'CRWV', x:220, y:80, holding:false, body:'CoreWeave:纯粹的 NVDA 二级分销商。前瞻 EPS 仍为负——用 EV/Sales 估值。', pe:'N/A', status:'投机', statusCls:'text-warn'},
+      {t:'主权 AI', tk:'—', x:380, y:80, holding:false, body:'沙特、阿联酋、法国、韩国。国家公共资金正以千颗为单位采购 H100/B200 集群。这股需求尚未反映在美股定价中。', pe:'—', status:'潜在', statusCls:'text-ok'},
+      // compute lane (y=180)
+      {t:'NVDA', tk:'NVDA', x:80, y:180, holding:true, body:'AI 算力的锚。前瞻 P/E 约 25——相对其增速,意外地不贵。其路线图(Rubin → Rubin Ultra → Feynman)是全行业最重要的时间表。', pe:'25(24.5–26.7)', status:'核心持仓', statusCls:'text-ok'},
+      {t:'AMD', tk:'AMD', x:220, y:180, holding:false, body:'GPU 与数据中心 CPU 的老二。P/E 45——为份额上行期权付费。MI355X 是试金石。', pe:'45(45–58)', status:'观察', statusCls:'text-warn'},
+      {t:'TSMC', tk:'TSM', x:380, y:180, holding:true, body:'代工垄断者。掌握 CoWoS,掌握 N2。地缘风险是唯一真实的看空逻辑。', pe:'25.8(24–26)', status:'核心持仓', statusCls:'text-ok'},
+      {t:'HBM ×3', tk:'MU + Hynix', x:540, y:180, holding:true, body:'直接持有 Micron + SK Hynix 2 倍杠杆 ETF 对标。周期 Phase A,供给紧张持续到 2027 年。算力赛道里弹性最大的一段。', pe:'MU 7 · Hynix —', status:'核心持仓', statusCls:'text-ok'},
+      // tools lane (y=80, right)
+      {t:'ASML', tk:'ASML', x:680, y:100, holding:false, body:'EUV 独家垄断。整个产业链最集中的卡脖子点。P/E 41.8 已反映这一点。', pe:'41.8', status:'观察', statusCls:'text-warn'},
+      // packaging
+      {t:'CoWoS · OSAT', tk:'TSM/AMKR', x:680, y:200, holding:false, body:'先进封装。TSMC 主导;Amkor、ASE 是 OSAT 替代方案。', pe:'—', status:'已含于 TSM', statusCls:'text-ash'},
+      // power lane (y=280)
+      {t:'电网电力', tk:'VST/CEG/NEE', x:80, y:280, holding:true, body:'AI 当下占美国电网负荷约 3%,到 2030 年指向 8%+。VST(德州核 / 气)是 Tom 在这里的主要持仓。前瞻 P/E 16。', pe:'VST 16.07', status:'持有', statusCls:'text-ok'},
+      {t:'冷却', tk:'VRT/SMCI', x:220, y:280, holding:false, body:'当 GPU 功耗超过约 1500W,液冷成为必选项。Vertiv 领先;Super Micro 负责系统集成。', pe:'—', status:'观察', statusCls:'text-warn'},
+      {t:'网络', tk:'AVGO/ANET', x:380, y:280, holding:false, body:'Broadcom 是 Google + Meta 的 ASIC 合作伙伴,也是所有超大规模云交换机背后的硅基底座。Arista 负责把盒子做出来。', pe:'AVGO 38.5', status:'观察', statusCls:'text-warn'}
+    ],
+    gauges: [
+      {k:'demand', label:'需求 · 超大规模云 Capex 同比', value:84, display:'+84%', value_label:'2026E $650–725B', dir:'↗ 加速', dirCls:'text-ok', color:'#4A9EFF', signal:'MSFT +84% · GOOG +100% · AMZN +56%。本十年里任何一轮周期里都最强的需求信号。'},
+      {k:'supply', label:'供给 · CoWoS 产能', value:60, display:'60%', value_label:'~75k → 127k wpm', dir:'→ 爬坡', dirCls:'text-warn', color:'#FF6B35', signal:'TSMC 2026 年将 CoWoS 产能翻倍。即便如此,产线仍售罄至 2027 年。'},
+      {k:'price', label:'价格 · HBM3E ASP', value:72, display:'+', value_label:'~$300/叠', dir:'↗ 紧张', dirCls:'text-ok', color:'#5fd1a0', signal:'HBM ASP 维持坚挺。2026 Q1 DDR5 合约价环比 +55–60%。四项价格信号全部向上。'},
+      {k:'equity', label:'股市 · SOXX 半年总回报', value:55, display:'+', value_label:'~ +18%', dir:'↗', dirCls:'text-ok', color:'#f0b94e', signal:'市场在为这一轮周期定价。四象限信号一致。'}
+    ],
+    holdings: [
+      {tk:'NVDA',  role:'核心算力', note:'核心 · 长持', cls:'text-ok'},
+      {tk:'TSM',   role:'代工垄断', note:'核心 · 长持', cls:'text-ok'},
+      {tk:'MU',    role:'HBM / DRAM', note:'周期 · 反弹中减仓', cls:'text-warn'},
+      {tk:'Hynix 对标', role:'HBM 龙头(2 倍杠杆 ETF)', note:'投机 · +50% 减 1/3', cls:'text-warn'},
+      {tk:'VST',   role:'AI 电力', note:'持有', cls:'text-ok'}
+    ]
+  }
+}
+
+// Decision tree
+function decisionTree() {
+  return {
+    step: 0,
+    answers: {},
+    basket: [],
+    compute() {
+      const p = this.answers;
+      // Default risk-balanced basket
+      let basket = [];
+      if (p.priority === 'valuation') {
+        basket = [{tk:'MU', role:'HBM 周期', pe:'7', why:'在 AI 周期里有意义的标的中,前瞻 P/E 最低。纯周期股,上行期持有,顶部减仓。'},
+                  {tk:'TSM', role:'代工', pe:'25.8', why:'高质量、双位数增长,估值仅与市场平均持平。这一轮周期里单一个股集中度最高的风险敞口。'},
+                  {tk:'VST', role:'AI 电力', pe:'16', why:'硅之后,电力是下一个约束。VST 在美国放开管制的电力市场里,拥有最大的核 + 气组合。'}];
+      } else if (p.priority === 'growth') {
+        basket = [{tk:'NVDA', role:'算力', pe:'25', why:'路线图深度无人能及。算力管线里其他所有赛道,都看 NVDA 的产品时间表行事。'},
+                  {tk:'AVGO', role:'定制 ASIC', pe:'38.5', why:'Google + Meta + (传闻)Apple 的 ASIC 合作伙伴。"另一条"算力赛道。P/E 来源分歧较大(38 vs 60)——请自行核实。'},
+                  {tk:'MU', role:'HBM', pe:'7', why:'周期底部的最高增速;低估值、与周期方向一致。'}];
+      } else if (p.priority === 'moat') {
+        basket = [{tk:'NVDA', role:'算力', pe:'25', why:'CUDA + NVLink + 系统集成。五层护城河(见 §02.3)。'},
+                  {tk:'TSM', role:'代工', pe:'25.8', why:'先进节点没有第二家。地缘风险是唯一看空逻辑。'},
+                  {tk:'ASML', role:'EUV', pe:'41.8', why:'EUV 独家供应——科技行业里最集中的垄断。'}];
+      } else if (p.priority === 'cycle') {
+        basket = [{tk:'MU', role:'HBM / DRAM', pe:'7', why:'周期 Phase A。DRAM 上行周期通常持续 18–24 个月,目前已走过约 3 个季度。'},
+                  {tk:'LRCX', role:'设备', pe:'40', why:'Capex 周期领先晶圆厂 6 个月。P/E 偏高,但盈利预期上修强劲。'},
+                  {tk:'VST', role:'AI 电力', pe:'16', why:'电力 Capex 周期刚刚起步;数据中心负荷增长尚未充分定价。'}];
+      }
+
+      // Risk adjustment
+      if (p.risk === 'low') {
+        basket = basket.map(b => b.tk === 'MU' ? {tk:'TSM', role:'代工', pe:'25.8', why:'低风险替代:质量最高的周期敞口。'} : b);
+        basket = basket.map(b => b.tk === 'AVGO' ? {tk:'NVDA', role:'算力', pe:'25', why:'低风险替代:质量最高的护城河。'} : b);
+      } else if (p.risk === 'high') {
+        // tilt one toward spec
+        if (!basket.some(b => b.tk === 'AMD')) basket[2] = {tk:'AMD', role:'GPU 老二', pe:'45', why:'投机仓位:数据中心 GPU 上,AMD 抢份额的期权属性。'};
+      }
+
+      // Horizon adjustment
+      if (p.horizon === '3m') {
+        // Replace one with CRWV for spec / momentum
+        basket = basket.map(b => b.tk === 'LRCX' ? {tk:'CRWV', role:'新云', pe:'N/A', why:'最高 beta 的动量交易。前瞻 EPS 为负——用 EV/Sales 估值。'} : b);
+      }
+
+      this.basket = basket;
+    }
+  }
+}
+
+// ---------- D3 CHARTS ----------
+window.addEventListener('DOMContentLoaded', () => {
+  setTimeout(initCharts, 100);
+  initCounter();
+  initNavScroll();
+  setTimeout(() => { if (window.lucide) lucide.createIcons(); }, 200);
+});
+
+function initCounter() {
+  // chip counter: estimated leading-edge dies produced since Jan 1 2026
+  // ~110k wafers/mo at TSMC for leading-edge × 600 dies × 0.70 yield ÷ days
+  const startMs = new Date('2026-01-01T00:00:00Z').getTime();
+  const ratePerSecond = (110000 * 600 * 0.70 * 12) / (365 * 24 * 3600);
+  function tick() {
+    const elapsed = (Date.now() - startMs) / 1000;
+    const n = Math.floor(elapsed * ratePerSecond);
+    const el = document.getElementById('chipCounter');
+    if (el) el.textContent = n.toLocaleString();
+  }
+  tick();
+  setInterval(tick, 200);
+}
+
+function initNavScroll() {
+  const sections = ['popsci','cpu','gpu','memory','foundry','equipment','packaging','investment'];
+  function activate() {
+    const y = window.scrollY + 100;
+    let active = '';
+    for (const id of sections) {
+      const el = document.getElementById(id);
+      if (el && el.offsetTop <= y) active = id;
+    }
+    document.querySelectorAll('.nav-link').forEach(a => {
+      a.classList.toggle('active', a.getAttribute('href') === '#' + active);
+    });
+  }
+  window.addEventListener('scroll', activate, {passive:true});
+  activate();
+}
+
+function initCharts() {
+  drawMoore();
+  drawRadar();
+  drawDramCycle();
+  drawCowosDonut();
+}
+
+// Moore's law
+function drawMoore() {
+  const el = document.getElementById('mooreChart');
+  if (!el) return;
+  const data = [
+    {year:1971, t:2300,   name:'4004'},
+    {year:1978, t:29000,  name:'8086'},
+    {year:1985, t:275000, name:'386'},
+    {year:1993, t:3.1e6,  name:'Pentium'},
+    {year:2000, t:42e6,   name:'P4'},
+    {year:2006, t:291e6,  name:'Core 2'},
+    {year:2010, t:1.17e9, name:'Westmere'},
+    {year:2014, t:4.31e9, name:'Xeon E7'},
+    {year:2017, t:19.2e9, name:'Epyc Naples'},
+    {year:2020, t:16e9,   name:'M1'},
+    {year:2022, t:80e9,   name:'H100'},
+    {year:2024, t:208e9,  name:'B200'},
+    {year:2026, t:92e9,   name:'M5 Max'}
+  ];
+
+  const m = {top:20, right:30, bottom:30, left:60};
+  const w = el.clientWidth, h = el.clientHeight || 380;
+  const sw = w - m.left - m.right, sh = h - m.top - m.bottom;
+  d3.select(el).selectAll('*').remove();
+  const svg = d3.select(el).append('svg').attr('width', w).attr('height', h);
+  const g = svg.append('g').attr('transform', `translate(${m.left},${m.top})`);
+  const x = d3.scaleLinear().domain([1970, 2027]).range([0, sw]);
+  const y = d3.scaleLog().domain([1000, 5e11]).range([sh, 0]);
+
+  // grid
+  g.append('g').selectAll('line').data(y.ticks(8)).enter().append('line')
+    .attr('x1', 0).attr('x2', sw).attr('y1', d=>y(d)).attr('y2', d=>y(d))
+    .attr('stroke', 'rgba(255,255,255,0.05)');
+
+  // axes
+  g.append('g').attr('transform', `translate(0,${sh})`).call(d3.axisBottom(x).ticks(8).tickFormat(d3.format('d')))
+    .selectAll('text').attr('fill','#8a8d96').style('font-family','JetBrains Mono').style('font-size','10px');
+  g.append('g').call(d3.axisLeft(y).ticks(6, d3.format('.0s')))
+    .selectAll('text').attr('fill','#8a8d96').style('font-family','JetBrains Mono').style('font-size','10px');
+  g.selectAll('.domain, .tick line').attr('stroke','#222b44');
+
+  // ideal Moore line (2x every 2 years from 4004 baseline)
+  const ideal = d3.range(1971, 2027).map(yr => ({year:yr, t: 2300 * Math.pow(2, (yr - 1971) / 2)}));
+  const lineGen = d3.line().x(d=>x(d.year)).y(d=>y(Math.min(d.t, 5e11)));
+  const idealPath = g.append('path').datum(ideal).attr('fill','none').attr('stroke','#FF6B35').attr('stroke-dasharray','4,3').attr('stroke-width',1.2).attr('opacity',0.6).attr('d', lineGen);
+  // actual fit line
+  g.append('path').datum(data).attr('fill','none').attr('stroke','#4A9EFF').attr('stroke-width',1.4).attr('opacity',0.5).attr('d', lineGen);
+
+  // data points
+  const dot = g.selectAll('g.dot').data(data).enter().append('g').attr('class','dot').attr('transform', d=>`translate(${x(d.year)},${y(d.t)})`);
+  dot.append('circle').attr('r',4).attr('fill','#74b8ff').attr('stroke','#0a0e1a').attr('stroke-width',1);
+  dot.append('text').text(d=>d.name).attr('y', -10).attr('text-anchor','middle').attr('fill','#E8E4D9').style('font-family','JetBrains Mono').style('font-size','9px');
+
+  window.toggleIdeal = (show) => { idealPath.attr('opacity', show ? 0.6 : 0); };
+}
+
+// Radar
+function drawRadar() {
+  const el = document.getElementById('radarChart');
+  if (!el) return;
+  const dims = ['通用性','训练','推理','每 FLOP 能耗','软件','每 FLOP 成本'];
+  const data = [
+    {name:'NVDA H200/B200', color:'#4A9EFF', vals:[10, 10, 9, 7, 10, 6]},
+    {name:'TPU v6e', color:'#FF6B35', vals:[5, 7, 9, 9, 6, 8]},
+    {name:'AWS Trainium 2', color:'#5fd1a0', vals:[4, 6, 8, 8, 5, 9]},
+    {name:'Meta MTIA v2', color:'#f0b94e', vals:[3, 4, 7, 7, 4, 8]}
+  ];
+  d3.select(el).selectAll('*').remove();
+  const w = el.clientWidth, h = el.clientHeight || 460;
+  const cx = w/2, cy = h/2, R = Math.min(w, h)/2 - 50;
+  const svg = d3.select(el).append('svg').attr('width', w).attr('height', h);
+  const n = dims.length;
+
+  // grid rings
+  d3.range(2, 12, 2).forEach(level => {
+    svg.append('polygon').attr('points', dims.map((_, i) => {
+      const angle = (i / n) * Math.PI * 2 - Math.PI / 2;
+      const r = (R * level / 10);
+      return [cx + Math.cos(angle) * r, cy + Math.sin(angle) * r].join(',');
+    }).join(' '))
+      .attr('fill','none').attr('stroke','rgba(255,255,255,0.05)').attr('stroke-width', 0.6);
+  });
+
+  // axes
+  dims.forEach((d, i) => {
+    const angle = (i / n) * Math.PI * 2 - Math.PI / 2;
+    const x2 = cx + Math.cos(angle) * R, y2 = cy + Math.sin(angle) * R;
+    svg.append('line').attr('x1', cx).attr('y1', cy).attr('x2', x2).attr('y2', y2).attr('stroke','rgba(255,255,255,0.06)');
+    svg.append('text').text(d).attr('x', cx + Math.cos(angle) * (R + 24)).attr('y', cy + Math.sin(angle) * (R + 24))
+      .attr('text-anchor', 'middle').attr('dominant-baseline','middle')
+      .attr('fill','#8a8d96').style('font-family','JetBrains Mono').style('font-size','10px').style('letter-spacing','0.08em');
+  });
+
+  // shapes
+  data.forEach(d => {
+    const pts = d.vals.map((v, i) => {
+      const angle = (i / n) * Math.PI * 2 - Math.PI / 2;
+      const r = R * v / 10;
+      return [cx + Math.cos(angle) * r, cy + Math.sin(angle) * r];
+    });
+    svg.append('polygon').attr('points', pts.map(p => p.join(',')).join(' '))
+      .attr('fill', d.color).attr('fill-opacity', 0.12)
+      .attr('stroke', d.color).attr('stroke-width', 1.4);
+    pts.forEach(p => svg.append('circle').attr('cx', p[0]).attr('cy', p[1]).attr('r', 2.5).attr('fill', d.color));
+  });
+}
+
+// DRAM cycle line
+function drawDramCycle() {
+  const el = document.getElementById('dramCycle');
+  if (!el) return;
+  // DRAM contract index (normalised) — illustrative, not point estimate
+  const data = [
+    {q:'2018Q3', v:100, label:'2018 顶部'},
+    {q:'2019Q2', v:48},
+    {q:'2020Q1', v:55},
+    {q:'2021Q3', v:88, label:'2021 顶部'},
+    {q:'2022Q4', v:42},
+    {q:'2023Q4', v:38, label:'2023 底部'},
+    {q:'2024Q3', v:62},
+    {q:'2025Q2', v:80},
+    {q:'2025Q4', v:108},
+    {q:'2026Q1', v:165, label:'环比 +55–60%'},
+    {q:'2026Q2', v:262, label:'指引 +58–63%'}
+  ];
+  d3.select(el).selectAll('*').remove();
+  const m = {top:30, right:20, bottom:30, left:50};
+  const w = el.clientWidth, h = el.clientHeight || 320;
+  const sw = w - m.left - m.right, sh = h - m.top - m.bottom;
+  const svg = d3.select(el).append('svg').attr('width', w).attr('height', h);
+  const g = svg.append('g').attr('transform', `translate(${m.left},${m.top})`);
+
+  const x = d3.scalePoint().domain(data.map(d=>d.q)).range([0, sw]).padding(0.5);
+  const y = d3.scaleLinear().domain([0, 280]).range([sh, 0]);
+
+  // grid
+  y.ticks(5).forEach(t => g.append('line').attr('x1', 0).attr('x2', sw).attr('y1', y(t)).attr('y2', y(t)).attr('stroke','rgba(255,255,255,0.05)'));
+
+  // axes
+  g.append('g').attr('transform', `translate(0,${sh})`).call(d3.axisBottom(x)).selectAll('text').attr('fill','#8a8d96').style('font-family','JetBrains Mono').style('font-size','9px').attr('transform','rotate(-30)').attr('text-anchor','end');
+  g.append('g').call(d3.axisLeft(y).ticks(5)).selectAll('text').attr('fill','#8a8d96').style('font-family','JetBrains Mono').style('font-size','9px');
+  g.selectAll('.domain, .tick line').attr('stroke','#222b44');
+
+  // phase backgrounds
+  g.append('rect').attr('x',0).attr('y',0).attr('width', x('2019Q2')+10).attr('height', sh).attr('fill','rgba(225,111,111,0.04)');
+  g.append('rect').attr('x', x('2022Q4')-10).attr('y',0).attr('width', x('2024Q3')-x('2022Q4')+20).attr('height', sh).attr('fill','rgba(225,111,111,0.04)');
+  g.append('rect').attr('x', x('2024Q3')-10).attr('y',0).attr('width', x('2026Q2')-x('2024Q3')+20).attr('height', sh).attr('fill','rgba(95,209,160,0.04)');
+
+  // line
+  const line = d3.line().x(d=>x(d.q)).y(d=>y(d.v));
+  g.append('path').datum(data).attr('fill','none').attr('stroke','#4A9EFF').attr('stroke-width',2).attr('d', line);
+
+  // points + key labels
+  data.forEach(d => {
+    g.append('circle').attr('cx', x(d.q)).attr('cy', y(d.v)).attr('r', 3.5).attr('fill', d.label ? '#FF6B35' : '#74b8ff');
+    if (d.label) g.append('text').text(d.label).attr('x', x(d.q)).attr('y', y(d.v) - 12).attr('text-anchor','middle').attr('fill','#FF6B35').style('font-family','JetBrains Mono').style('font-size','9px');
+  });
+
+  // Today marker (Q1 2026)
+  g.append('line').attr('x1', x('2026Q1')).attr('x2', x('2026Q1')).attr('y1', 0).attr('y2', sh).attr('stroke','#FF6B35').attr('stroke-dasharray','3,3').attr('opacity',0.5);
+  g.append('text').text('当下').attr('x', x('2026Q1') + 6).attr('y', 12).attr('fill','#FF6B35').style('font-family','JetBrains Mono').style('font-size','10px');
+}
+
+// CoWoS donut
+function drawCowosDonut() {
+  const el = document.getElementById('cowosDonut');
+  if (!el) return;
+  const data = [
+    {name:'NVIDIA', value:60, color:'#4A9EFF'},
+    {name:'Broadcom', value:18, color:'#FF6B35'},
+    {name:'AMD', value:9, color:'#5fd1a0'},
+    {name:'其他', value:13, color:'#f0b94e'}
+  ];
+  d3.select(el).selectAll('*').remove();
+  const w = el.clientWidth, h = el.clientHeight || 380;
+  const r = Math.min(w, h) / 2;
+  const svg = d3.select(el).append('svg').attr('width', w).attr('height', h);
+  const g = svg.append('g').attr('transform', `translate(${w/2},${h/2})`);
+
+  const pie = d3.pie().value(d=>d.value).sort(null);
+  const arc = d3.arc().innerRadius(r * 0.55).outerRadius(r * 0.9);
+  const arcs = g.selectAll('path').data(pie(data)).enter().append('g');
+
+  arcs.append('path').attr('d', arc).attr('fill', d=>d.data.color).attr('fill-opacity', 0.85).attr('stroke', '#0a0e1a').attr('stroke-width', 2);
+
+  arcs.append('text').attr('transform', d => `translate(${arc.centroid(d)})`)
+    .attr('text-anchor', 'middle')
+    .style('font-family','JetBrains Mono').style('font-size','10px').style('letter-spacing','0.06em').attr('fill','#0a0e1a').attr('font-weight','600')
+    .text(d=>d.data.value + '%');
+
+  // center label
+  g.append('text').attr('text-anchor','middle').attr('y',-6).style('font-family','JetBrains Mono').style('font-size','9px').style('letter-spacing','0.2em').attr('fill','#8a8d96').text('2026 · CoWoS');
+  g.append('text').attr('text-anchor','middle').attr('y',16).style('font-family','Fraunces').style('font-size','22px').attr('fill','#E8E4D9').text('127k wpm');
+  g.append('text').attr('text-anchor','middle').attr('y',32).style('font-family','JetBrains Mono').style('font-size','9px').attr('fill','#8a8d96').text('年底目标');
+}
+</script>
+
+</body>
+</html>
